@@ -1,4 +1,4 @@
-import {BASE,PAGE,STOCK,checkBackup,checkFirmware,checkMap,checkRange,verify,requireOK} from './safety.mjs'
+import {SIZE,BASE,PAGE,STOCK,checkBackup,checkFirmware,checkMap,checkRange,verify,requireOK} from './safety.mjs'
 
 // WebDFU owns the page/transfer loop. Its transport here has no USB handle.
 export async function rehearse(backup,digest,firmware,progress){
@@ -6,7 +6,7 @@ export async function rehearse(backup,digest,firmware,progress){
   await checkFirmware(firmware)
   const {dfu,dfuse}=window
   const memory=backup.slice()
-  const dev=new dfuse.Device(null,{interface:{interfaceNumber:0},name:'@Internal Flash /0x08000000/128*002Kg'})
+  const dev=new dfuse.Device(null,{interface:{interfaceNumber:0},name:'@Internal Flash /0x08000000/'+SIZE/PAGE+'*002Kg'})
   checkMap(dev.memoryInfo)
   dev.startAddress=BASE
   let offset=0,limit=0,phase=0

@@ -1,7 +1,26 @@
 import {rehearse} from './rehearsal.mjs'
-import {SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs'
+import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs'
 import {openReader} from './reader.mjs'
 const $=id=>document.getElementById(id)
+document.body.dataset.model=MODEL
+$('preview').src='../?embed=1&model='+MODEL
+$('expand').href='../?model='+MODEL
+$('unit').textContent='NanoVNA-'+MODEL
+$('pick'+MODEL).setAttribute('aria-current','true')
+if(LITE){
+  $('model').options[1]=new Option('NanoVNA-H · 2,8 polegadas','H')
+  $('rev').replaceChildren(new Option('Não identificado',''),new Option('STM32F072 · 128 KiB confirmados','F072'),new Option('Outro / capacidade incerta','other'))
+  $('board').textContent='Confirme o H de 2,8″ com STM32F072 e 128 KiB. Remova o cartão SD. Se houver dúvida sobre o chip ou a capacidade, pare.'
+  $('image').textContent='NanoVNA-H · Lite 0.16 Smith PT-BR · experimental · 90.360 bytes. Aplicação de 0x08000000 até antes de 0x08018000. Os últimos 32 KiB ficam reservados.'
+  $('capacity').textContent='128 KiB'
+  $('recovery').innerHTML=$('recovery').innerHTML.replaceAll('H4','H').replaceAll('256 KiB','128 KiB').replaceAll('262144','131072').replaceAll('h4-','h-').replace('DT-1.17/README.md','lite-0.16/INSTALL-Lite.md').replace('DT-1.17','Lite')
+  $('install').textContent='Instalar no H'
+  $('restore').textContent='Restaurar no H'
+}
+for(const link of document.querySelectorAll('.pick'))link.onclick=e=>{
+  if(busy||usb){e.preventDefault();report('Termine a operação e desconecte o USB antes de trocar de modelo.');$('status').scrollIntoView()}
+}
+window.addEventListener('pagehide',()=>reset())
 const supported=!!(isSecureContext && navigator.usb && crypto.subtle)
 let usb,read,copy,digest,firmware,busy=false,saved=false,confirmed=false,session=0
 function report(text){
@@ -10,7 +29,7 @@ function report(text){
   $('log').scrollTop=$('log').scrollHeight
 }
 function update(){
-  const allowed=$('model').value==='H4' && ['4.2','4.3_MS','4.4_ZK'].includes($('rev').value)&&$('confirm').checked
+  const allowed=$('model').value===MODEL && (LITE?['F072']:['4.2','4.3_MS','4.4_ZK']).includes($('rev').value)&&$('confirm').checked
   for(const id of ['model','rev','confirm'])$(id).disabled=!!usb||busy
   $('connect').disabled=!allowed||!supported||!!usb||busy
   $('disconnect').disabled=!usb
@@ -76,7 +95,7 @@ $('connect').onclick=()=>run(async valid=>{
     valid();$('progress').value=100*((pass-1)*SIZE+n)/(2*SIZE)
   }))
   valid();read=reader
-  report('H4 '+$('rev').value+' informado. DFU 0483:df11 • flash interna de 128 páginas de 2 KiB.')
+  report(MODEL+' '+$('rev').value+' informado. DFU 0483:df11 • flash interna de '+SIZE/2048+' páginas de 2 KiB.')
 },true)
 $('read').onclick=()=>run(async valid=>{
   saved=confirmed=false;copy=digest=null
@@ -92,13 +111,13 @@ $('read').onclick=()=>run(async valid=>{
   report('Duas leituras idênticas. Salve o backup e reabra a cópia.')
 },true)
 $('save').onclick=()=>{
-  download(copy,'H4-'+$('rev').value+'-'+digest+'.bin')
+  download(copy,MODEL+'-'+$('rev').value+'-'+digest+'.bin')
   saved=true;update()
 }
 $('disk').onchange=()=>run(async valid=>{
   confirmed=false
   const f=$('disk').files[0]
-  requireOK(f?.size===SIZE,'Backup deve ter 262144 bytes.')
+  requireOK(f?.size===SIZE,'Backup deve ter '+SIZE+' bytes.')
   await checkBackup(new Uint8Array(await f.arrayBuffer()),digest)
   valid();confirmed=true
   report('Arquivo local conferido. Guarde outra cópia fora deste computador.')
@@ -107,8 +126,8 @@ function validate(file){
   return run(async valid=>{
     firmware=null;$('firmware').textContent='Verificando…'
     try{
-      if(file)requireOK(file.size===143144,'Tamanho não autorizado.')
-      const src=file||await fetch('H4.bin',{cache:'no-store'})
+      if(file)requireOK(file.size===LENGTH,'Tamanho não autorizado.')
+      const src=file||await fetch(MODEL+'.bin',{cache:'no-store'})
       const bytes=new Uint8Array(await src.arrayBuffer())
       await checkFirmware(bytes);valid();firmware=bytes
       $('firmware').textContent='SHA-256 confirmado • '+SHA
@@ -123,7 +142,7 @@ $('trial').onclick=()=>run(async valid=>{
   await rehearse(copy,digest,firmware,n=>{valid();$('progress').value=n});valid()
   report('Ensaio em RAM concluído. Imagem, áreas protegidas e restauração verificadas. Nenhuma escrita USB.')
 })
-$('export').onclick=()=>download($('log').textContent,'diagnostico-h4.txt')
+$('export').onclick=()=>download($('log').textContent,'diagnostico-'+MODEL+'.txt')
 update()
 if(crypto.subtle)validate()
 else report('Abra por HTTPS para conferir hashes.')
