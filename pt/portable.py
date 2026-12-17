@@ -3,6 +3,7 @@ import base64
 from pathlib import Path
 site=Path('dist/site')
 s=(site/'index.html').read_text()
+s="\n".join(line for line in s.splitlines() if not line.startswith('<div id="tools"'))
 s=s.replace('<p><a href="galeria/">Galeria EN / PT</a></p>','')
 s=s.replace("let script=document.createElement('script');script.src=lang.value+'.js'",'''
 const script = document.createElement('script')

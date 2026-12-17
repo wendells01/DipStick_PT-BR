@@ -1,0 +1,89 @@
+const {chromium,webkit}=require('playwright')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const url=(process.env.URL||'http://127.0.0.1:8136/')+'installer/'
+async function test(engine){
+ const browser=await engine.launch({executablePath:process.env[engine.name().toUpperCase()]||undefined})
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844}})
+  p.setDefaultTimeout(6000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  if(engine===chromium)await p.addInitScript(()=>{
+    const usb=new EventTarget()
+    const alt={interfaceClass:254,interfaceSubclass:1,interfaceProtocol:2,alternateSetting:0,
+      interfaceName:'@Internal Flash  /0x08000000/128*002Kg'}
+    const intf={interfaceNumber:0,alternate:alt,alternates:[alt]}
+    const cfg={configurationValue:1,interfaces:[intf]}
+    const flash=new Uint8Array(262144).fill(0x42)
+    flash.set([0,1,0,32,193,1,0,8])
+    window.ops={uploads:0,pointers:0,unsafe:0}
+    const device={vendorId:0x483,productId:0xdf11,configurations:[cfg],configuration:cfg,
+      async open(){this.opened=true},async close(){this.opened=false},async claimInterface(){intf.claimed=true},
+      async controlTransferIn(s,n){
+        let data
+        if(s.requestType==='standard')data=[9,2,27,0,1,1,0,128,50,9,4,0,0,0,254,1,2,1,9,33,11,0,0,0,8,26,1]
+        else if(s.request===5)data=[2]
+        else if(s.request===3)data=[0,0,0,0,5,0]
+        else if(s.request===2){
+          ops.uploads++
+          data=flash.slice((s.value-2)*n,(s.value-1)*n)
+          if(window.bad && ops.uploads%256===0)data[0]^=1
+        }else throw Error('unexpected request')
+        return {status:'ok',data:new DataView(new Uint8Array(data).slice(0,n).buffer)}
+      },
+      async controlTransferOut(s,data){
+        if(s.request===1 && s.value===0 && String(new Uint8Array(data))==='33,0,0,0,8')ops.pointers++
+        else if(s.request!==6){ops.unsafe++;throw Error('unexpected write')}
+        return {status:'ok',bytesWritten:data?.byteLength||0}
+      }}
+    usb.requestDevice=async()=>device
+    Object.defineProperty(navigator,'usb',{value:usb})
+    window.unplug=()=>usb.dispatchEvent(Object.assign(new Event('disconnect'),{device}))
+  })
+  await p.goto(url)
+  const wait=t=>p.waitForFunction(t=>document.querySelector('#status').textContent.includes(t),t)
+  await wait('BIN e limite')
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.screenshot({path:'dist/installer-'+engine.name()+'.png',fullPage:true})
+  if(engine===webkit){assert(await p.isDisabled('#connect'));assert.deepEqual(errors,[]);return}
+  await p.selectOption('#model','other');assert(await p.isDisabled('#connect'))
+  await p.selectOption('#model','H4');await p.selectOption('#rev','4.3_MS')
+  await p.check('#confirm');await p.click('#connect');await wait('128 páginas')
+  await p.click('#read');await wait('idênticas')
+  assert(await p.isDisabled('#trial'))
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#save')])
+  const file=await dl.path()
+  const wrong=fs.readFileSync(file);wrong[123]^=1
+  await p.setInputFiles('#disk',{name:'alterado.bin',mimeType:'application/octet-stream',buffer:wrong})
+  await wait('Backup diferente');assert(await p.isDisabled('#trial'))
+  await p.setInputFiles('#disk',file);await wait('Arquivo local')
+  await p.setInputFiles('#candidate','dist/en/H4.bin');await wait('Tamanho não autorizado')
+  assert(await p.isDisabled('#trial'))
+  await p.click('#check');await wait('BIN e limite');await p.click('#trial');await wait('Ensaio em RAM')
+  const original=fs.readFileSync(file)
+  const hash=require('node:crypto').createHash('sha256').update(original).digest('hex')
+  await p.locator('summary').first().click()
+  await p.fill('#digest',hash)
+  await p.setInputFiles('#before',file)
+  const fw=fs.readFileSync('dist/pt/H4.bin')
+  const after=Buffer.from(original)
+  after.fill(255,0,Math.ceil(fw.length/2048)*2048)
+  fw.copy(after)
+  const upload=buffer=>p.setInputFiles('#after',{name:'after.bin',mimeType:'application/octet-stream',buffer})
+  await upload(after);await p.click('#compare');await wait('Arquivos conferidos')
+  after[0x23800]^=1
+  await upload(after);await p.click('#compare');await wait('Falha na verificação')
+  await p.selectOption('#operation','restore');await upload(original)
+  await p.click('#compare');await wait('Arquivos conferidos')
+  assert.deepEqual(await p.evaluate(()=>ops),{uploads:256,pointers:2,unsafe:0})
+  await p.evaluate(()=>unplug());await wait('desconectado');assert(await p.isDisabled('#trial'))
+  await p.evaluate(()=>window.bad=true);await p.click('#connect');await wait('128 páginas')
+  await p.click('#read');await wait('divergentes');assert(await p.isDisabled('#save'))
+  assert(await p.getByText('Instalar no H4').isDisabled())
+  assert(await p.getByText('Restaurar no H4').isDisabled())
+  assert.deepEqual(errors,[])
+  console.log(await p.evaluate(()=>ops))
+ }finally{await browser.close()}
+}
+;(async()=>{for(const engine of [chromium,webkit]){await test(engine);console.log(engine.name(),'OK')}})().catch(e=>{console.error(e);process.exitCode=1})
