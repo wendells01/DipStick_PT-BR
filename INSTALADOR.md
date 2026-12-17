@@ -1,10 +1,10 @@
-# Instalador WebDFU do H4
+# Instalador WebDFU do H4 e H
 
 [Abrir o instalador](https://wendells01.github.io/DipStick_PT-BR/installer/) · [Simulador](https://wendells01.github.io/DipStick_PT-BR/)
 
 **A gravação e a restauração no aparelho estão bloqueadas.** Os controles físicos desta versão só permitem leitura. O firmware experimental não foi testado no H4 do proprietário. A liberação exige revisão técnica posterior, inclusive da forma de reconectar e conferir a flash antes de o firmware importar as calibrações. Não existe opção de URL, armazenamento local ou botão que ative escrita.
 
-## Backup e validação
+## Backup e validação do H4
 
 1. Use Chrome ou Edge de computador em HTTPS ou localhost. O Safari do iPhone permite simular, mas o fluxo de USB exige WebUSB. Feche dfu-util e outros programas que possam disputar a interface. Confira etiqueta, modelo H4 de 4 polegadas, revisão e gerador. Use cabo de dados e alimentação confiável.
 2. Selecione a revisão e confirme. Somente 4.2, 4.3_MS e 4.4_ZK entram nesta triagem. O teste físico do upstream para essas revisões não garante compatibilidade da tradução. O ID USB STM32 não prova que o aparelho é um H4.
@@ -30,3 +30,9 @@ node pt/browser.cjs
 ```
 
 Os testes de navegador usam USB sintético em Chromium e verificam a indisponibilidade do USB no WebKit. Não comprovam comunicação com um bootloader físico. Alterações de firmware exigem revisão independente do mapa, vetores, regiões reservadas, tamanho e hash fixados. Nunca atualize automaticamente a lista de imagens permitidas.
+
+## NanoVNA-H Lite Smith de 2,8″
+
+Selecione H na prévia, confirme separadamente o STM32F072 e a capacidade física de 128 KiB. A descrição USB sozinha não distingue o H de um H4. Se a capacidade estiver incerta ou indicada como 64 KiB, interrompa. Consulte o [manual Lite](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/lite-0.16/INSTALL-Lite.md). Remova o cartão SD para Smith. O instalador mantém bloqueadas a gravação e a restauração físicas também neste modelo.
+
+O perfil exige 64 páginas de 2 KiB. As duas leituras precisam ter 131.072 bytes cada. O ensaio com H.bin termina em 0x08016800 exclusivo após arredondar a página. A área de 0x08018000 até 0x08020000 exclusivo contém cinco espaços de calibração de 6 KiB e 2 KiB de configuração. Não use arquivos do H4. A página mostra os comandos de leitura com dfu-util correspondentes ao modelo selecionado. Uma eventual restauração requer o backup integral daquele mesmo aparelho, validado pelo hash, e liberação técnica posterior.
