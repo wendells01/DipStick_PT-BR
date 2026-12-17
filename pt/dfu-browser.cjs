@@ -23,12 +23,12 @@ async function test(engine,model){
     window.flash=flash
     window.writes=0
     const device={serialNumber:'TEST1234',vendorId:0x483,productId:0xdf11,configurations:[cfg],configuration:cfg,
-      async open(){state=2;this.opened=true},async close(){this.opened=false},async claimInterface(){intf.claimed=true},
+      async open(){state=window.initialState??2;this.opened=true},async close(){this.opened=false},async claimInterface(){intf.claimed=true},
       async controlTransferIn(s,n){
         let data
-        if(s.requestType==='standard')data=[9,2,27,0,1,1,0,128,50,9,4,0,0,0,254,1,2,1,9,33,11,0,0,0,8,26,1]
+        if(s.requestType==='standard')data=[9,2,27,0,1,1,0,128,50,9,4,0,0,0,254,1,2,1,9,33,11,0,0,0,window.transferHigh??8,26,1]
         else if(s.request===5)data=[state]
-        else if(s.request===3){state=state===3?4:5;data=[0,0,0,0,state,0]}
+        else if(s.request===3){state=state===3?4:state===4?5:state;data=[state===10?window.statusCode??9:0,0,0,0,state,0]}
         else if(s.request===2){
           if(pointer!==0||![2,9].includes(state))throw Error('bad read state')
           state=9
@@ -39,6 +39,7 @@ async function test(engine,model){
         return {status:'ok',data:new DataView(new Uint8Array(data).slice(0,n).buffer)}
       },
       async controlTransferOut(s,data){
+        if(s.request===4&&state===10){state=2;return {status:'ok',bytesWritten:0}}
         if(s.request===6)state=2
         if(s.request===1){
           if(![2,5].includes(state))throw Error('bad write state')
@@ -86,7 +87,7 @@ async function test(engine,model){
   const lcd=f.locator('canvas')
   assert.equal(await lcd.getAttribute('width'),lite?'240':'320')
   if(lite){
-    await lcd.scrollIntoViewIfNeeded()
+    await p.locator('iframe').evaluate(el=>el.scrollIntoView({block:'center'}))
     const r=await lcd.boundingBox()
     await p.touchscreen.tap(r.x+r.width/2,r.y+r.height*244/320)
     await f.locator('#info').filter({hasText:/^CAL_SETUP/}).waitFor({state:'attached'})
@@ -98,7 +99,36 @@ async function test(engine,model){
   if(engine===webkit){assert(await p.isDisabled('#connect'));assert.deepEqual(errors,[]);return}
   await p.selectOption('#model','other');assert(await p.isDisabled('#connect'))
   await p.selectOption('#model',model);await p.selectOption('#rev',lite?'F072':'4.3_MS')
-  await p.check('#confirm');await p.click('#connect');await wait(pages+' páginas')
+  await p.check('#confirm')
+  {
+    for(const [transferHigh,initialState,statusCode] of [[4,2],[8,10,9],[8,9],[8,4],[8,10,11]]){
+      await p.evaluate(([transferHigh,initialState,statusCode])=>Object.assign(window,{transferHigh,initialState,statusCode}),[transferHigh,initialState,statusCode])
+      await p.click('#connect')
+      await p.waitForFunction(()=>!document.querySelector('#read').disabled||!document.querySelector('#connect').disabled)
+      if(await p.isEnabled('#read')){
+        await p.click('#read')
+        await p.waitForFunction(()=>!document.querySelector('#save').disabled||!document.querySelector('#connect').disabled)
+      }
+      const blocked=initialState===4||statusCode===11
+      assert.equal(await p.isDisabled('#save'),blocked)
+      await wait(statusCode===11?'errVENDOR':blocked?'ocupado':'idênticas')
+      if(transferHigh===4){
+        await p.evaluate(async()=>{
+          const folder=await navigator.storage.getDirectory()
+          window.showSaveFilePicker=()=>folder.getFileHandle('test.bin',{create:true})
+        })
+        await p.click('#saveAs');await wait('relido do disco')
+        assert(await p.isDisabled('#install'))
+        assert(await p.isDisabled('#risk'))
+        await p.click('#saveAs');await wait('arquivo novo')
+        assert(await p.isDisabled('#trial'))
+      }
+      if(await p.isEnabled('#disconnect'))await p.click('#disconnect')
+    }
+    assert.equal(await p.evaluate(()=>ops.unsafe+window.writes),0)
+    await p.evaluate(()=>Object.assign(window,{initialState:2,statusCode:0,ops:{uploads:0,pointers:0,unsafe:0}}))
+  }
+  await p.click('#connect');await wait(pages+' páginas')
   await p.click('#read');await wait('idênticas')
   assert(await p.isDisabled('#trial'))
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#save')])

@@ -7,7 +7,7 @@
 ## Instalação e retorno
 
 1. Em Chrome ou Edge de computador com HTTPS, selecione H ou H4 no campo Modelo. A troca reinicia a identificação. Confira a prévia, o tamanho da tela, a revisão e o firmware. O iPhone serve para simulação.
-2. Use um perfil normal do navegador. Conecte em DFU, faça a leitura dupla, baixe o backup e selecione novamente o arquivo salvo. Guarde uma segunda cópia e o SHA-256 fora do computador. Um número de série USB é necessário para registrar localmente a associação do backup à instalação. Ele sozinho não identifica o modelo.
+2. Use um perfil normal do navegador. Conecte em DFU, faça a leitura dupla, use **Salvar e verificar** com um novo nome ou baixe o BIN e selecione novamente o arquivo salvo. Guarde uma segunda cópia e o SHA-256 fora do computador. Um número de série USB é necessário para registrar localmente a associação do backup à instalação. Ele sozinho não identifica o modelo.
 3. Confira o BIN, execute o ensaio em RAM, aceite o risco e confirme digitando a ação e o modelo mostrados. O site repete a leitura dupla antes de alterar a flash. Mantenha a alimentação, o cabo e a aba ativos. Só reinicie manualmente depois da verificação completa. Erro ou desconexão durante a escrita exige permanecer em DFU ou voltar a esse modo.
 4. Para voltar, use o mesmo perfil, endereço do site, revisão e aparelho. Conecte em DFU e selecione o BIN integral original em Backup original para restauração. Confirme o risco e a ação. O site exige o hash registrado localmente antes da instalação. Não limpe os dados do site. Se perder o registro, preserve o arquivo e recorra à contingência. Não use backups de outros aparelhos.
 5. A restauração web recupera apenas as páginas da aplicação abrangidas pelo BIN aprovado. Preserva o restante no estado atual, incluindo calibrações que o próprio firmware possa ter migrado. A comparação integral de arquivos é destinada a intervenções externas. Uma aplicação diferente ou várias páginas desconhecidas impedem a recuperação automática.
@@ -16,10 +16,16 @@
 
 1. Use Chrome ou Edge de computador em HTTPS ou localhost. O Safari do iPhone permite simular, mas o fluxo de USB exige WebUSB. Feche dfu-util e outros programas que possam disputar a interface. Confira etiqueta, modelo H4 de 4 polegadas, revisão e gerador. Use cabo de dados e alimentação confiável.
 2. Selecione a revisão e confirme. Somente 4.2, 4.3_MS e 4.4_ZK entram nesta triagem. O teste físico do upstream para essas revisões não garante compatibilidade da tradução. O ID USB STM32 não prova que o aparelho é um H4.
-3. Segure o jog ao ligar, confirme DFU e selecione explicitamente o dispositivo. A página exige 0483:df11, configuração 1, interface 0, alternativa 0, DfuSe 1.1a, transferência de 2048 e mapa interno de 128 páginas de 2 KiB. Bloqueia mapas de 128 KiB e descritores desconhecidos. Não tente forçar um mapa.
+3. Segure o jog ao ligar, confirme DFU e selecione explicitamente o dispositivo. A página exige 0483:df11, configuração 1, interface 0, alternativa 0, DfuSe 1.1a, transferência de 1024 ou 2048 bytes e mapa interno de 128 páginas de 2 KiB. Bloqueia mapas de 128 KiB e descritores desconhecidos. Não tente forçar um mapa.
 4. Leia a flash duas vezes. Mantenha a página aberta, salve o arquivo e reabra o BIN salvo. O SHA-256 consta no nome do arquivo e na tela. Guarde o hash separado e duas cópias independentes. Não publique dumps. Desconectar invalida a sessão.
 5. A página confere o tamanho, os vetores, o fim da última página e o SHA-256 fixado em pt/installer/safety.mjs. O arquivo autorizado é o BIN H4 PT-BR de 143144 bytes gerado em 07f56b2. A última página termina em 0x08023000 exclusivo. A calibração antiga inicia em 0x08023800. A série 2.x é segmentada e sempre recusada. Não concatene segmentos.
 6. O ensaio em RAM executa o laço do WebDFU com transporte virtual sem handle USB. Confere a leitura resultante, o preenchimento FF e toda a região preservada. A restauração repõe apenas as páginas tocadas e exige o SHA-256 do dump completo. A comparação de arquivos aceita duas leituras integrais e o hash original. Um primeiro boot que migre calibrações pode causar divergência. Investigue qualquer diferença antes de prosseguir.
+
+## Diagnóstico de backup
+
+A transferência USB pode usar 1 ou 2 KiB por bloco. A página física continua sendo de 2 KiB. Com blocos de 1 KiB o instalador permite apenas backup. Antes da primeira leitura, o instalador encerra uma leitura anterior pendente ou limpa um erro DFU recuperável com CLRSTATUS. Isso não apaga a flash. Um dispositivo ocupado ou uma recusa errVENDOR interrompe o fluxo. Não tente desbloquear a proteção de leitura.
+
+Se o backup falhar, preserve o texto de **Diagnóstico → Salvar registro**. Ele informa modelo, revisão escolhida, descritor da memória, tamanho do bloco, estado DFU e progresso em bytes quando disponíveis. Não compartilhe o BIN de backup. O teste em Chromium usa USB simulado e arquivo local privado do navegador para testar gravação e releitura do arquivo. O seletor de arquivos nativo e o equipamento real exigem validação no computador do proprietário.
 
 ## Contingência
 

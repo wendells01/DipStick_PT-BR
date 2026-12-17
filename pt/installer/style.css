@@ -60,3 +60,5 @@ footer{font-size:14px}
 #identify{scroll-margin-top:16px}
 #install:enabled,#restore:enabled{background:#ffb04c}
 #step{color:#ffda32}
+
+button[hidden]{display:none}
