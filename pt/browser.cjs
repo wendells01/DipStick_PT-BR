@@ -50,9 +50,11 @@ for (let engine of [chromium,webkit]){
  await back('SETTINGS');await back('MENU')
  assert.equal(await page.evaluate(()=>visited.size),19)
  await row(0,'CHECK')
- await page.selectOption('#lang','en');await page.waitForFunction(()=>localStorage.language==='en'&&document.querySelector('script[src="en.js"]')&&typeof m!=='undefined'&&!!m)
+ await Promise.all([page.waitForEvent('domcontentloaded'),page.selectOption('#lang','en')]);await page.waitForFunction(()=>localStorage.language==='en'&&document.querySelector('#lang').value==='en'&&typeof m!=='undefined'&&!!m)
  await view('CHECK')
+ assert.equal(await page.evaluate(()=>lang.value),'en')
  assert.deepEqual(errors,[])
+ console.log(engine.name(),browser.version(),'19/19 views, calibration, theme, reboot, EN, no console errors')
  }finally{await browser.close()}
 }
 })().catch(e=>{console.error(e);process.exitCode=1})
