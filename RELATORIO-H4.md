@@ -1,6 +1,6 @@
 # Entrega experimental H4 · 17/12/2026
 
-Firmware gerado no commit 07f56b25753b6c4a1f3116f70e3c06fdc3ce8674. Entrega do HTML portátil em 9ff323f. A branch pt-br/h4 preserva os módulos upstream. O coordenador fez a integração, o ARM e o adaptador WebAssembly. Dois pesquisadores GPT-6 Luna High consultaram o upstream e prepararam o catálogo. GPT-6.1 Terra Medium fez inspeção visual. Sem Claw, push ou gravação.
+Firmware gerado no commit 07f56b25753b6c4a1f3116f70e3c06fdc3ce8674. Entrega do HTML portátil em 9ff323f. A branch pt-br/h4 preserva os módulos upstream. O coordenador fez a integração, o ARM e o adaptador WebAssembly. Dois pesquisadores GPT-6 Luna High consultaram o upstream e prepararam o catálogo. GPT-6.1 Terra Medium fez inspeção visual. Sem Claw ou gravação física.
 
 A [DT-1.17](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/DT-1.17) corrige o [problema de sobreposição da 1.16](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/127) via [PR 138](https://github.com/HamRadioDude/NanoVNA-DipStick/pull/138). As [pré-releases da série 2 até test6](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/DT-2.0-test6) já mudam o formato e dividem a imagem. A [discussão 147](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/147) explica a pressão de memória. A tag estável já tem a bancada C automatizada, sem frontend interativo encontrado nela. Não foi feita busca exaustiva em todos os forks.
 

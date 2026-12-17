@@ -1,3 +1,5 @@
+[**Abrir simulador**](https://wendells01.github.io/DipStick_PT-BR/) · [**Instalador USB em modo de leitura**](https://wendells01.github.io/DipStick_PT-BR/installer/) · [Guia de backup](INSTALADOR.md)
+
 [**NanoVNA-H4 PT-BR experimental — simulador, compilação e segurança**](README.pt-BR.md)
 
 # Dude Tested and Friends firmware for the NanoVNA-H4

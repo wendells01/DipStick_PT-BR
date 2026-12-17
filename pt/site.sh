@@ -6,3 +6,4 @@ mkdir -p dist/site/installer
 cp -R pt/installer/. dist/site/installer/
 cp dist/pt/H4.bin dist/site/installer/
 cp pt/index.html dist/site/
+touch dist/site/.nojekyll

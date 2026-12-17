@@ -39,18 +39,11 @@ Para gerar somente os fontes e inspecionar o diff, execute `stage=$(pt/tree.sh p
 
 Para atualizar, configure o remoto upstream para https://github.com/HamRadioDude/NanoVNA-DipStick.git e rode `git fetch upstream --tags`. Compare o novo código, os testes, as constantes de hardware, o linker e as notas da release. Atualize explicitamente tag, versões, épocas e hash de referência nos scripts. Classifique novos literais e obsoletos comparando inventory.json com pt/inventory.json. Revise escapes, tamanhos de buffers, usos distintos de uma mesma palavra, símbolos, glifos, galeria e margem física. Não aceite automaticamente um inventário novo. A série 2 requer revisão específica da geração e instalação.
 
-## Publicação opcional
+## GitHub Pages
 
-Não houve push ou publicação pública. Para um fork já criado e autorizado, após configurar Pages com GitHub Actions, publique a branch de trabalho e incorpore o workflow à branch padrão por revisão. Substitua SEU_USUARIO pelo dono do fork.
+[Abrir simulador](https://wendells01.github.io/DipStick_PT-BR/) · [Instalador em modo de leitura](https://wendells01.github.io/DipStick_PT-BR/installer/) · [Guia USB](INSTALADOR.md)
 
-```bash
-git remote add meu-fork https://github.com/SEU_USUARIO/NanoVNA-DipStick.git
-git push -u meu-fork pt-br/h4
-# Depois de integrar o workflow à branch padrão
-gh workflow run pt-h4.yml --repo SEU_USUARIO/NanoVNA-DipStick --ref pt-br/h4 -f publish=true
-```
-
-A automação remota não foi executada. Para uma distribuição pública, mantenha disponível o código correspondente e as licenças junto ao site. A entrega privada atual usa Tailscale Serve. O site só contém o simulador, fontes de licença e galeria. Para retirar este serviço privado no host, desative somente as portas dedicadas com `sudo tailscale serve --https=8463 off`, `sudo tailscale serve --tcp=8464 off` e `systemctl --user disable --now dipstick-h4`.
+O site estático usa a raiz da branch gh-pages. O código-fonte está em pt-br/h4. Para publicar uma atualização revisada, gere dist/site e execute os testes dos dois navegadores. Envie apenas o conteúdo de dist/site para gh-pages. Não envie dumps, arquivos de diagnóstico nem a pasta dist inteira. A opção de publicação por Actions exige mudar a origem de Pages para GitHub Actions.
 
 ## Verificação física obrigatória e recuperação futura
 
