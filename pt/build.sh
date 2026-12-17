@@ -4,11 +4,12 @@ cd "$(dirname "$0")/.."
 mkdir -p dist/{site,en,pt}
 {
  date -u -Is
- git rev-parse HEAD DT-1.17
+ git rev-parse HEAD DT-1.17 lite-0.16
  arm-none-eabi-gcc --version
  emcc --version
  gcc --version
  python3 -c 'import PIL;print("Pillow",PIL.__version__)'
+ echo 'NanoVNA-H F072 experimental Lite Smith PT-BR, sem validação física.'
  echo 'NanoVNA-H4 F303 experimental, sem validação física. EN e PT-BR separados.'
 } >dist/manifest.txt
 bash tools/host_tests.sh >dist/host.log
