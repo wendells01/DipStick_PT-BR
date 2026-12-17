@@ -15,21 +15,28 @@ for (let engine of [chromium,webkit]){
  await view('MENU')
  await page.screenshot({path:'dist/'+engine.name()+'.png'})
  await tap(30,10);await view('HELP');await page.keyboard.press('Escape');await view('MENU')
- await jog();await view('CAL_SETUP');await jog();await view('CAL_STEP')
+ await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>m._selection()),7)
+ await page.keyboard.press('ArrowUp')
+ await tap(80,328);await view('SETTINGS')
+ await jog();const theme=await page.evaluate(()=>state(0)[0]);assert(theme)
+ await page.locator('[data-k="2"]').click({delay:680});await view('MENU')
+ await tap(80,256);await view('CAL_SETUP');await jog();await view('CAL_STEP')
+ let warned=false
  for(let val of [1,1,2,3]){
  await page.selectOption('#part',String(val));await jog()
- if(val===1&&await page.evaluate(()=>m._warning())) console.log('wrong part detected')
+ if(val===1&&await page.evaluate(()=>m._warning())) warned=true
  }
- await view('CAL_DONE')
+ assert(warned);await view('CAL_DONE')
  await page.click('#reset');await view('MENU')
  assert.equal(await page.evaluate(()=>m._selection()),0)
+ assert.equal(await page.evaluate(()=>state(0)[0]),theme)
  await page.setViewportSize({width:1100,height:850})
  await tap(80,40);await view('GROUPS')
  await jog();await view('BANDS')
  await jog();await view('CHECK')
  await page.selectOption('#part','5')
  await page.selectOption('#lang','en');await page.waitForFunction(()=>localStorage.language==='en'&&document.querySelector('script[src="en.js"]')&&typeof m!=='undefined'&&!!m)
- await view('MENU')
+ await view('CHECK')
  assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

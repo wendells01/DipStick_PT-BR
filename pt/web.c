@@ -14,7 +14,9 @@ API int bytes(int i) {
 }
 API void start(void) { dt_ui_start(); loop_once(); }
 API void environment(int part,double mhz,double ohms,double len,double vf,double loss,int battery,int fault) {
-  attached=part;
+  attached=(part==7 || part==8 || part==9)?PART_CABLE:part;
+  cab_end=(part==7 || part==9)?-1:1;
+  cab_z0=(part==8 || part==9)?75:50;
   res[0].fr=mhz*1e6; res[0].rr=ohms;
   cab_len=len; cab_vf=vf; cab_k=loss;
   web_mv=battery; sim_flash_bad=fault==1; glitch=fault==2; weak_all=fault==3;
