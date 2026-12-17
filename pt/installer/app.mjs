@@ -3,12 +3,15 @@ import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,ver
 import {openReader} from './reader.mjs'
 const $=id=>document.getElementById(id)
 document.body.dataset.model=MODEL
+$('model').value=MODEL
+$('rev').value=''
+$('confirm').checked=false
 $('preview').src='../?embed=1&model='+MODEL
 $('expand').href='../?model='+MODEL
 $('unit').textContent='NanoVNA-'+MODEL
 $('pick'+MODEL).setAttribute('aria-current','true')
 if(LITE){
-  $('model').options[1]=new Option('NanoVNA-H · 2,8 polegadas','H')
+
   $('rev').replaceChildren(new Option('Não identificado',''),new Option('STM32F072 · 128 KiB confirmados','F072'),new Option('Outro / capacidade incerta','other'))
   $('board').textContent='Confirme o H de 2,8″ com STM32F072 e 128 KiB. Remova o cartão SD. Se houver dúvida sobre o chip ou a capacidade, pare.'
   $('image').textContent='NanoVNA-H · Lite 0.16 Smith PT-BR · experimental · 90.360 bytes. Aplicação de 0x08000000 até antes de 0x08018000. Os últimos 32 KiB ficam reservados.'
@@ -78,9 +81,13 @@ function download(data,name){
   a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-$('compat').textContent=supported?'WebUSB disponível. Somente leitura física.':
+$('compat').textContent=supported?'WebUSB disponível. Confirme a placa antes de conectar.':
   'Para USB, use Chrome ou Edge no computador via HTTPS ou localhost. No iPhone, use o simulador.'
 for(const id of ['model','rev','confirm'])$(id).onchange=()=>{
+  if(id==='model' && ['H','H4'].includes($('model').value) && $('model').value!==MODEL){
+    location.assign('?model='+$('model').value+'#identify')
+    return
+  }
   if(id!=='confirm')$('confirm').checked=false
   if($('model').value==='other'||$('rev').value==='other')report('Modelo ou revisão sem suporte. Conexão bloqueada.')
   update()
@@ -131,7 +138,7 @@ function validate(file){
       const bytes=new Uint8Array(await src.arrayBuffer())
       await checkFirmware(bytes);valid();firmware=bytes
       $('firmware').textContent='SHA-256 confirmado • '+SHA
-      report('BIN e limite de páginas conferidos. Escrita física bloqueada.')
+      report('BIN e limite de páginas conferidos. Faça o backup e o ensaio antes de instalar.')
     }catch(e){$('firmware').textContent='Imagem recusada.';throw e}
   })
 }
