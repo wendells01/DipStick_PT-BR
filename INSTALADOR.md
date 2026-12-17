@@ -2,7 +2,15 @@
 
 [Abrir o instalador](https://wendells01.github.io/DipStick_PT-BR/installer/) · [Simulador](https://wendells01.github.io/DipStick_PT-BR/)
 
-**A gravação e a restauração no aparelho estão bloqueadas.** Os controles físicos desta versão só permitem leitura. O firmware experimental não foi testado no H4 do proprietário. A liberação exige revisão técnica posterior, inclusive da forma de reconectar e conferir a flash antes de o firmware importar as calibrações. Não existe opção de URL, armazenamento local ou botão que ative escrita.
+**Instalação experimental para H e H4, sem validação em hardware.** O proprietário precisa identificar a placa, conferir a capacidade e ter um plano de recuperação. Não prossiga se o equipamento precisar permanecer operacional, se o gerador ou a revisão forem incertos ou se não puder recuperar por DFU.
+
+## Instalação e retorno
+
+1. Em Chrome ou Edge de computador com HTTPS, selecione H ou H4 no campo Modelo. A troca reinicia a identificação. Confira a prévia, o tamanho da tela, a revisão e o firmware. O iPhone serve para simulação.
+2. Use um perfil normal do navegador. Conecte em DFU, faça a leitura dupla, baixe o backup e selecione novamente o arquivo salvo. Guarde uma segunda cópia e o SHA-256 fora do computador. Um número de série USB é necessário para registrar localmente a associação do backup à instalação. Ele sozinho não identifica o modelo.
+3. Confira o BIN, execute o ensaio em RAM, aceite o risco e confirme digitando a ação e o modelo mostrados. O site repete a leitura dupla antes de alterar a flash. Mantenha a alimentação, o cabo e a aba ativos. Só reinicie manualmente depois da verificação completa. Erro ou desconexão durante a escrita exige permanecer em DFU ou voltar a esse modo.
+4. Para voltar, use o mesmo perfil, endereço do site, revisão e aparelho. Conecte em DFU e selecione o BIN integral original em Backup original para restauração. Confirme o risco e a ação. O site exige o hash registrado localmente antes da instalação. Não limpe os dados do site. Se perder o registro, preserve o arquivo e recorra à contingência. Não use backups de outros aparelhos.
+5. A restauração web recupera apenas as páginas da aplicação abrangidas pelo BIN aprovado. Preserva o restante no estado atual, incluindo calibrações que o próprio firmware possa ter migrado. A comparação integral de arquivos é destinada a intervenções externas. Uma aplicação diferente ou várias páginas desconhecidas impedem a recuperação automática.
 
 ## Backup e validação do H4
 
@@ -15,11 +23,11 @@
 
 ## Contingência
 
-Para backup e recuperação futura com dfu-util consulte o [procedimento H4](README.pt-BR.md#verificação-física-obrigatória-e-recuperação-futura) e as [instruções oficiais da tag](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md). Não apagar toda a flash, não alterar option bytes e não usar a cópia de outro aparelho. A restauração integral por dfu-util também repõe os dados antigos. Não execute nenhuma gravação nesta etapa.
+Para backup e recuperação futura com dfu-util consulte o [procedimento H4](README.pt-BR.md#verificação-física-obrigatória-e-recuperação-futura) e as [instruções oficiais da tag](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md). Não apagar toda a flash, não alterar option bytes e não usar a cópia de outro aparelho. A restauração integral por dfu-util também repõe os dados antigos.
 
 ## Auditoria
 
-A [referência funcional N0LUV](https://nanovna.n0luv.com/) orientou o fluxo de seleção, leitura dupla e validação local. Não copiamos código nem elementos visuais do site. [WebDFU de Devan Lai](https://github.com/devanlai/webdfu/tree/56d5d1d961587aca381a1ce97acbc8ff5d807acd/dfu-util) está incluído sem alterações sob licença ISC. O protocolo DfuSe usa um comando SET_ADDRESS antes da leitura. O adaptador real permite só esse payload no endereço inicial e impede apagar ou baixar dados para a flash. O ensaio usa um objeto separado sem acesso ao USB.
+A [referência funcional N0LUV](https://nanovna.n0luv.com/) orientou o fluxo de seleção, leitura dupla e validação local. Não copiamos código nem elementos visuais do site. [WebDFU de Devan Lai](https://github.com/devanlai/webdfu/tree/56d5d1d961587aca381a1ce97acbc8ff5d807acd/dfu-util) está incluído sem alterações sob licença ISC. O protocolo DfuSe usa um comando SET_ADDRESS antes da leitura. O adaptador usa erase, dfuseCommand, download e poll_until_idle do WebDFU para páginas de 2 KiB, sem manifestação automática. O programa confere os bytes e o SHA-256 da leitura de retorno antes do reinício manual. Não existe comando de apagamento total. O ensaio usa um objeto separado sem acesso ao USB.
 
 Execute pt/build.sh com Node 24 e as dependências descritas no README. Para atualizar o site com um build local já pronto, use pt/site.sh. Testes adicionais com o servidor local ativo e Playwright instalado:
 
@@ -33,6 +41,6 @@ Os testes de navegador usam USB sintético em Chromium e verificam a indisponibi
 
 ## NanoVNA-H Lite Smith de 2,8″
 
-Selecione H na prévia, confirme separadamente o STM32F072 e a capacidade física de 128 KiB. A descrição USB sozinha não distingue o H de um H4. Se a capacidade estiver incerta ou indicada como 64 KiB, interrompa. Consulte o [manual Lite](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/lite-0.16/INSTALL-Lite.md). Remova o cartão SD para Smith. O instalador mantém bloqueadas a gravação e a restauração físicas também neste modelo.
+Selecione H na prévia, confirme separadamente o STM32F072 e a capacidade física de 128 KiB. A descrição USB sozinha não distingue o H de um H4. Se a capacidade estiver incerta ou indicada como 64 KiB, interrompa. Consulte o [manual Lite](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/lite-0.16/INSTALL-Lite.md). Remova o cartão SD para Smith.
 
-O perfil exige 64 páginas de 2 KiB. As duas leituras precisam ter 131.072 bytes cada. O ensaio com H.bin termina em 0x08016800 exclusivo após arredondar a página. A área de 0x08018000 até 0x08020000 exclusivo contém cinco espaços de calibração de 6 KiB e 2 KiB de configuração. Não use arquivos do H4. A página mostra os comandos de leitura com dfu-util correspondentes ao modelo selecionado. Uma eventual restauração requer o backup integral daquele mesmo aparelho, validado pelo hash, e liberação técnica posterior.
+O perfil exige 64 páginas de 2 KiB. As duas leituras precisam ter 131.072 bytes cada. O ensaio com H.bin termina em 0x08016800 exclusivo após arredondar a página. A área de 0x08018000 até 0x08020000 exclusivo contém cinco espaços de calibração de 6 KiB e 2 KiB de configuração. Não use arquivos do H4. A página mostra os comandos de leitura com dfu-util correspondentes ao modelo selecionado. Uma eventual restauração requer o backup integral daquele mesmo aparelho, validado pelo hash.

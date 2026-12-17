@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publicar simulador e instalador bloqueado em Pages
+        description: Publicar simulador e instalador experimental em Pages
         type: boolean
         default: false
   pull_request:
