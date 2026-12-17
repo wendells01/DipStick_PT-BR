@@ -12,7 +12,7 @@ export async function openReader(usb,progress){
     s.name=(await new dfu.Device(usb,s).readInterfaceNames())?.[1]?.[0]?.[0]
     await usb.close()
   }
-  requireOK(/^@Internal Flash\s*\/0x08000000\/0*128\*0*2Kg\s*$/.test(s.name),'Descritor de flash desconhecido ou capacidade não garantida.')
+  requireOK(/^@Internal Flash\s*\/0x08000000\/0*(?:128|64)\*0*2Kg\s*$/.test(s.name),'Descritor de flash desconhecido ou capacidade não garantida.')
   const dev=new dfuse.Device(usb,s)
   checkMap(dev.memoryInfo)
   // DfuSe upload needs a SET_ADDRESS download. Reject every other outbound payload.

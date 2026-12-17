@@ -114,3 +114,26 @@ test('protect the entire last page and reject same-size tampering', async()=>{
   bytes[100]^=1
   await assert.rejects(checkFirmware(bytes))
 })
+
+test('Lite Smith requires its own 128 KiB map, digest and 96 KiB application limit',async()=>{
+  globalThis.location={search:'?model=H'}
+  try {
+    const h=await import('./installer/safety.mjs?lite-test')
+    const bytes=new Uint8Array(await readFile(new URL('../dist/lite/H.bin',import.meta.url)))
+    assert.equal(h.SIZE,131072)
+    await h.checkFirmware(bytes)
+    await assert.rejects(checkFirmware(bytes))
+    await assert.rejects(h.checkFirmware(canonicalFirmware))
+    bytes[320]^=1
+    await assert.rejects(h.checkFirmware(bytes))
+    h.checkRange(98304)
+    assert.throws(()=>h.checkRange(98305))
+    const map=validMap()
+    assert.throws(()=>h.checkMap(map))
+    map.segments[0].end=0x08020000
+    h.checkMap(map)
+    assert.throws(()=>checkMap(map))
+    map.segments[0].end=0x08010000
+    assert.throws(()=>h.checkMap(map))
+  } finally {delete globalThis.location}
+})
