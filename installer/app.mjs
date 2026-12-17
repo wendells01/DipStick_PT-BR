@@ -1,14 +1,18 @@
+import {transaction} from './transaction.mjs'
 import {rehearse} from './rehearsal.mjs'
 import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs'
-import {openReader} from './reader.mjs'
+import {openReader} from './reader.mjs?v=3'
 const $=id=>document.getElementById(id)
 document.body.dataset.model=MODEL
+$('model').value=MODEL
+$('rev').value=''
+$('confirm').checked=false
 $('preview').src='../?embed=1&model='+MODEL
 $('expand').href='../?model='+MODEL
 $('unit').textContent='NanoVNA-'+MODEL
 $('pick'+MODEL).setAttribute('aria-current','true')
 if(LITE){
-  $('model').options[1]=new Option('NanoVNA-H · 2,8 polegadas','H')
+
   $('rev').replaceChildren(new Option('Não identificado',''),new Option('STM32F072 · 128 KiB confirmados','F072'),new Option('Outro / capacidade incerta','other'))
   $('board').textContent='Confirme o H de 2,8″ com STM32F072 e 128 KiB. Remova o cartão SD. Se houver dúvida sobre o chip ou a capacidade, pare.'
   $('image').textContent='NanoVNA-H · Lite 0.16 Smith PT-BR · experimental · 90.360 bytes. Aplicação de 0x08000000 até antes de 0x08018000. Os últimos 32 KiB ficam reservados.'
@@ -23,7 +27,13 @@ for(const link of document.querySelectorAll('.pick'))link.onclick=e=>{
 window.addEventListener('pagehide',()=>reset())
 const supported=!!(isSecureContext && navigator.usb && crypto.subtle)
 let usb,read,copy,digest,firmware,busy=false,saved=false,confirmed=false,session=0
+let rehearsed=false,writing=false
+function invalidate(){
+  rehearsed=false
+  $('risk').checked=false
+}
 function report(text){
+  $('step').textContent=text
   $('status').textContent=text
   $('log').textContent+=new Date().toLocaleTimeString('pt-BR')+'  '+text+'\n'
   $('log').scrollTop=$('log').scrollHeight
@@ -32,7 +42,13 @@ function update(){
   const allowed=$('model').value===MODEL && (LITE?['F072']:['4.2','4.3_MS','4.4_ZK']).includes($('rev').value)&&$('confirm').checked
   for(const id of ['model','rev','confirm'])$(id).disabled=!!usb||busy
   $('connect').disabled=!allowed||!supported||!!usb||busy
-  $('disconnect').disabled=!usb
+  $('disconnect').disabled=!usb||writing
+  const ready=!!(allowed&&usb&&read?.writable&&firmware&&!busy)
+  $('rollback').disabled=!ready
+  const rollback=$('rollback').files.length>0
+  $('risk').disabled=!ready||!(rollback||rehearsed)
+  $('install').disabled=!ready||rollback||!confirmed||!rehearsed||!$('risk').checked
+  $('restore').disabled=!ready||!rollback||!$('risk').checked
   $('read').disabled=!read||busy
   $('save').disabled=!copy||busy
   $('disk').disabled=!saved||busy
@@ -40,6 +56,8 @@ function update(){
   $('candidate').disabled=$('check').disabled=busy||!crypto.subtle
 }
 function reset(){
+  invalidate()
+  $('rollback').value=''
   session++
   const old=usb
   usb=read=copy=digest=null
@@ -51,7 +69,7 @@ function reset(){
 }
 function disconnect(){
   reset()
-  report('USB desconectado. Sessão invalidada. Conecte e refaça as duas leituras.')
+  report(writing?'USB interrompido. Não inicie a aplicação. Reconecte em DFU para restaurar o backup.':'USB desconectado. Sessão invalidada. Conecte e refaça as duas leituras.')
 }
 async function run(operation,device=false){
   if(busy)return
@@ -62,7 +80,7 @@ async function run(operation,device=false){
   try{await operation(valid)}catch(e){
     if(token===session){
       if(device)reset()
-      report('Operação interrompida. '+(e.message||String(e)))
+      report('Operação interrompida. '+(e.message||String(e))+(writing?' Se a gravação começou, permaneça em DFU e restaure o backup.':''))
     }
   }finally{busy=false;update()}
 }
@@ -78,9 +96,13 @@ function download(data,name){
   a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-$('compat').textContent=supported?'WebUSB disponível. Somente leitura física.':
+$('compat').textContent=supported?'WebUSB disponível. Confirme a placa antes de conectar.':
   'Para USB, use Chrome ou Edge no computador via HTTPS ou localhost. No iPhone, use o simulador.'
 for(const id of ['model','rev','confirm'])$(id).onchange=()=>{
+  if(id==='model' && ['H','H4'].includes($('model').value) && $('model').value!==MODEL){
+    location.assign('?model='+$('model').value+'#identify')
+    return
+  }
   if(id!=='confirm')$('confirm').checked=false
   if($('model').value==='other'||$('rev').value==='other')report('Modelo ou revisão sem suporte. Conexão bloqueada.')
   update()
@@ -92,13 +114,13 @@ $('connect').onclick=()=>run(async valid=>{
   valid();usb=selected;update()
   report('STM32 selecionado. Conferindo a interface e o mapa…')
   const reader=await timeout(openReader(usb,(pass,n)=>{
-    valid();$('progress').value=100*((pass-1)*SIZE+n)/(2*SIZE)
+    valid();if(!writing)$('progress').value=100*((pass-1)*SIZE+n)/(2*SIZE)
   }))
   valid();read=reader
-  report(MODEL+' '+$('rev').value+' informado. DFU 0483:df11 • flash interna de '+SIZE/2048+' páginas de 2 KiB.')
+  report(MODEL+' '+$('rev').value+' informado. DFU 0483:df11 • flash interna de '+SIZE/2048+' páginas de 2 KiB.'+(reader.writable?'':' Somente leitura. Série USB ou suporte à gravação ausente.'))
 },true)
 $('read').onclick=()=>run(async valid=>{
-  saved=confirmed=false;copy=digest=null
+  invalidate();saved=confirmed=false;copy=digest=null
   $('disk').value=$('backup').textContent=''
   const data=await timeout(doubleRead(async pass=>{
     valid();report('Leitura '+pass+' de 2…')
@@ -115,7 +137,7 @@ $('save').onclick=()=>{
   saved=true;update()
 }
 $('disk').onchange=()=>run(async valid=>{
-  confirmed=false
+  invalidate();confirmed=false
   const f=$('disk').files[0]
   requireOK(f?.size===SIZE,'Backup deve ter '+SIZE+' bytes.')
   await checkBackup(new Uint8Array(await f.arrayBuffer()),digest)
@@ -124,14 +146,14 @@ $('disk').onchange=()=>run(async valid=>{
 })
 function validate(file){
   return run(async valid=>{
-    firmware=null;$('firmware').textContent='Verificando…'
+    invalidate();firmware=null;$('firmware').textContent='Verificando…'
     try{
       if(file)requireOK(file.size===LENGTH,'Tamanho não autorizado.')
       const src=file||await fetch(MODEL+'.bin',{cache:'no-store'})
       const bytes=new Uint8Array(await src.arrayBuffer())
       await checkFirmware(bytes);valid();firmware=bytes
       $('firmware').textContent='SHA-256 confirmado • '+SHA
-      report('BIN e limite de páginas conferidos. Escrita física bloqueada.')
+      report('BIN e limite de páginas conferidos. Faça o backup e o ensaio antes de instalar.')
     }catch(e){$('firmware').textContent='Imagem recusada.';throw e}
   })
 }
@@ -140,6 +162,7 @@ $('check').onclick=()=>{$('candidate').value='';validate()}
 $('trial').onclick=()=>run(async valid=>{
   requireOK(confirmed&&copy&&firmware,'Salve e reabra o backup antes de continuar.')
   await rehearse(copy,digest,firmware,n=>{valid();$('progress').value=n});valid()
+  rehearsed=true
   report('Ensaio em RAM concluído. Imagem, áreas protegidas e restauração verificadas. Nenhuma escrita USB.')
 })
 $('export').onclick=()=>download($('log').textContent,'diagnostico-'+MODEL+'.txt')
@@ -156,3 +179,45 @@ $('compare').onclick=()=>run(async valid=>{
   else await verify(original,result,firmware)
   valid();report('Arquivos conferidos. A imagem e as regiões protegidas correspondem ao esperado.')
 })
+$('risk').onchange=update
+$('rollback').onchange=()=>{$('risk').checked=false;update()}
+window.addEventListener('beforeunload',e=>{
+  if(writing){e.preventDefault();e.returnValue=''}
+})
+for(const id of ['install','restore'])$(id).onclick=async()=>{
+  update()
+  if($(id).disabled)return
+  const restore=id==='restore'
+  const action=restore?'RESTAURAR':'INSTALAR'
+  const phrase=action+' '+MODEL
+  if(prompt('Atenção! A flash do NanoVNA-'+MODEL+' ('+$('rev').value+') será alterada. Uma falha pode impedir o uso. Digite '+phrase+' para confirmar.')!==phrase){
+    $('risk').checked=false;update();return
+  }
+  writing=true
+  try{
+    await run(async valid=>{
+      const device=usb,reader=read
+      requireOK($('risk').checked&&reader?.writable&&firmware&&(restore||(confirmed&&rehearsed)),
+        'Confirmação incompleta.')
+      let backup=copy
+      if(restore){
+        const file=$('rollback').files[0]
+        requireOK(file?.size===SIZE,'Backup de tamanho incompatível.')
+        backup=new Uint8Array(await file.arrayBuffer())
+      }
+      valid()
+      await timeout(transaction({read:reader,serial:device.serialNumber,revision:$('rev').value,
+        backup,digest,firmware,restore,valid:()=>{
+          valid()
+          requireOK(device===usb&&device.opened&&writing,'Dispositivo desconectado.')
+        },progress:(n,text)=>{
+          valid()
+          $('job').value=n
+          if($('status').textContent!==text)report(text)
+        }}))
+      valid()
+      invalidate();confirmed=false;copy=null;saved=false
+      $('disk').value=$('rollback').value=''
+    },true)
+  }finally{writing=false;update()}
+}

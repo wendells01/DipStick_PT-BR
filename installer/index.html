@@ -12,7 +12,7 @@
 <a class="pick" id="pickH4" href="?model=H4"><strong>NanoVNA-H4</strong>4″ &nbsp;·&nbsp; DT-1.17</a>
 <a class="pick" id="pickH" href="?model=H"><strong>NanoVNA-H</strong>2,8″ &nbsp;·&nbsp; Lite Smith</a>
 </div>
-<div class="action"><a href="#usb">Preparar backup <span>↓</span></a><small>Somente leitura<br>Gravação bloqueada</small></div></div>
+<div class="action"><a href="#usb">Preparar backup <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div></div>
 <div class="stage">
 <svg viewBox="0 0 620 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 42 140 235 T310 125 T460 96 T620 175"/><path d="M0 230 C90 230 110 48 220 52 S410 280 495 210 S536 54 620 38"/></svg>
 <div class="case"><b></b><b></b><div class="plate"><span id="unit"></span> <small>CH0 &nbsp; / &nbsp; CH1</small></div>
@@ -20,10 +20,10 @@
 <div class="caption"><span>Simulação interativa</span><a id="expand">Bancada completa ↗</a></div>
 </div></div>
 <div id="usb"><div class="tag">USB &nbsp; / &nbsp; WEBDFU</div><h2>Backup e verificação</h2>
-<div class="notice"><strong>Gravação e restauração bloqueadas</strong><br>Faltam a validação física do firmware PT-BR e a confirmação da placa. Você pode fazer backup, conferir arquivos e testar em memória.</div>
+<div class="notice"><strong>Instalação experimental · sem teste em hardware</strong><br>Um modelo errado ou uma interrupção pode impedir a inicialização e exigir recuperação por DFU. Use alimentação estável. Se tiver dúvida sobre a placa, pare.</div>
 <p id="compat"></p>
-<section><h2>1 · Identifique o aparelho</h2>
-<label>Modelo<select id="model"><option value="">Selecione</option><option value="H4">NanoVNA-H4 · 4 polegadas</option><option value="other">Outro modelo / não sei</option></select></label>
+<section id="identify"><h2>1 · Identifique o aparelho</h2>
+<label>Modelo<select id="model"><option value="">Selecione</option><option value="H4">NanoVNA-H4 · 4 polegadas</option><option value="H">NanoVNA-H · 2,8 polegadas</option><option value="other">Outro modelo / não sei</option></select></label>
 <label>Revisão da etiqueta<select id="rev"><option value="">Não identificada</option><option>4.2</option><option>4.3_MS</option><option>4.4_ZK</option><option value="other">Outra / SI sem confirmação</option></select></label>
 <label><input id="confirm" type="checkbox"> Conferi o modelo e a revisão no aparelho.</label>
 <p id="board">O identificador USB 0483:df11 é comum a vários STM32. Ele não identifica a placa. Para entrar em DFU, segure o jog ao ligar o H4 com cabo de dados. A tela pode ficar escura.</p>
@@ -42,6 +42,13 @@
 <button id="check">Conferir versão do site</button>
 <p>O ensaio usa uma cópia do backup na RAM do computador. Confere a imagem, o restante da última página e todos os bytes preservados. Depois restaura a cópia e confere o hash original.</p>
 <button id="trial" disabled>Ensaiar instalação e restauração</button>
+</section>
+<section><h2>4 · Instalação experimental</h2>
+<p>Para instalar, salve e reabra o backup, confira o firmware e conclua o ensaio. Mantenha esta aba aberta e o cabo conectado até a verificação final. O aparelho ficará em DFU.</p>
+<p>Para voltar à versão anterior, use o mesmo aparelho, navegador e perfil da instalação. Conecte e selecione abaixo o backup original. A restauração lê a flash duas vezes e repõe apenas as páginas da aplicação tocadas pelo instalador. Configurações e calibrações alteradas depois do primeiro uso não serão revertidas.</p>
+<label>Backup original para restauração<input type="file" id="rollback" accept=".bin" disabled></label>
+<label><input id="risk" type="checkbox" disabled> Entendo o risco de falha e confirmei a placa, o backup e a alimentação.</label>
+<output id="step"></output><progress id="job" max="100" value="0"></progress>
 <p><button id="install" disabled>Instalar no H4</button> <button id="restore" disabled>Restaurar no H4</button></p></section>
 <details><summary>Verificar arquivos após uma intervenção</summary><p>Compare duas leituras integrais do mesmo aparelho, antes e depois, sem enviar dados ao site. Use o hash original guardado com o backup. A análise de instalação exige a leitura antes de o firmware importar calibrações no primeiro boot.</p><select id="operation" aria-label="Operação"><option value="install">Verificar instalação</option><option value="restore">Verificar restauração integral</option></select><label>Backup original<input id="before" type="file"></label><label>SHA-256 original<input id="digest" size="20" maxlength="64"></label><label>Leitura posterior<input id="after" type="file"></label><button id="compare">Comparar arquivos</button></details>
 
@@ -50,7 +57,7 @@
 dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U h4-a.bin
 dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U h4-b.bin
 sha256sum h4-a.bin h4-b.bin</pre>
-<p>Se houver qualquer divergência, pare. Não apague o chip nem mude os option bytes. A restauração integral substitui também as calibrações. Use exclusivamente a cópia verificada daquele aparelho após liberação técnica. <a href="https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md">Procedimento oficial DT-1.17</a>.</p></details>
+<p>Se houver qualquer divergência, pare. Não apague o chip nem mude os option bytes. Uma restauração integral externa substitui também as calibrações. Use exclusivamente a cópia verificada daquele aparelho após liberação técnica. <a href="https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md">Procedimento oficial DT-1.17</a>.</p></details>
 <section><h2>Diagnóstico</h2><pre id="log"></pre><button id="export">Salvar registro</button></section>
 <footer><a href="https://github.com/wendells01/DipStick_PT-BR">Código-fonte e ajuda</a> · USB com <a href="https://github.com/devanlai/webdfu">WebDFU</a> · <a href="vendor/LICENSE">Licença ISC</a> · Referência funcional <a href="https://nanovna.n0luv.com/">N0LUV</a></footer></div></main>
-<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs"></script></html>
+<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=3"></script></html>
