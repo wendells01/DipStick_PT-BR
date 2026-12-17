@@ -19,14 +19,19 @@ async function test(engine,model){
     const flash=new Uint8Array(pages*2048).fill(0x42)
     flash.set([0,1,0,32,193,1,0,8])
     window.ops={uploads:0,pointers:0,unsafe:0}
-    const device={vendorId:0x483,productId:0xdf11,configurations:[cfg],configuration:cfg,
-      async open(){this.opened=true},async close(){this.opened=false},async claimInterface(){intf.claimed=true},
+    let pointer=0,state=2
+    window.flash=flash
+    window.writes=0
+    const device={serialNumber:'TEST1234',vendorId:0x483,productId:0xdf11,configurations:[cfg],configuration:cfg,
+      async open(){state=2;this.opened=true},async close(){this.opened=false},async claimInterface(){intf.claimed=true},
       async controlTransferIn(s,n){
         let data
         if(s.requestType==='standard')data=[9,2,27,0,1,1,0,128,50,9,4,0,0,0,254,1,2,1,9,33,11,0,0,0,8,26,1]
-        else if(s.request===5)data=[2]
-        else if(s.request===3)data=[0,0,0,0,5,0]
+        else if(s.request===5)data=[state]
+        else if(s.request===3){state=state===3?4:5;data=[0,0,0,0,state,0]}
         else if(s.request===2){
+          if(pointer!==0||![2,9].includes(state))throw Error('bad read state')
+          state=9
           ops.uploads++
           data=flash.slice((s.value-2)*n,(s.value-1)*n)
           if(window.bad && ops.uploads%(pages*2)===0)data[0]^=1
@@ -34,7 +39,32 @@ async function test(engine,model){
         return {status:'ok',data:new DataView(new Uint8Array(data).slice(0,n).buffer)}
       },
       async controlTransferOut(s,data){
-        if(s.request===1 && s.value===0 && String(new Uint8Array(data))==='33,0,0,0,8')ops.pointers++
+        if(s.request===6)state=2
+        if(s.request===1){
+          if(![2,5].includes(state))throw Error('bad write state')
+          state=3
+        }
+        if(s.request===1 && s.value===0 && String(new Uint8Array(data))==='33,0,0,0,8'){ops.pointers++;pointer=0}
+        else if(window.armed && s.request===1){
+          if(s.value===0 && data.byteLength===5){
+            const d=new DataView(data)
+            const address=d.getUint32(1,true)-0x08000000
+            if(address<0||address%2048||address>=(pages===64?92160:143360))throw Error('unsafe address')
+            if(d.getUint8(0)===65){flash.fill(255,address,address+2048);pointer=-1}
+            else if(d.getUint8(0)===33)pointer=address
+            else if(d.getUint8(0)!==33)throw Error('bad opcode')
+          }else if(s.value===2 && data.byteLength===2048){
+            if(pointer<0)throw Error('missing set address')
+            if(window.interrupt && --window.interrupt===0){
+              window.interrupt=false
+              flash[pointer]=0
+              window.unplug()
+              throw Error('USB disconnected')
+            }
+            flash.set(new Uint8Array(data),pointer)
+            window.writes++
+          }else throw Error('unexpected payload')
+        }
         else if(s.request!==6){ops.unsafe++;throw Error('unexpected write')}
         return {status:'ok',bytesWritten:data?.byteLength||0}
       }}
@@ -43,8 +73,13 @@ async function test(engine,model){
     window.unplug=()=>usb.dispatchEvent(Object.assign(new Event('disconnect'),{device}))
   },pages)
   await p.goto(url)
-  if(lite)await p.click('#pickH')
-  const wait=t=>p.waitForFunction(t=>document.querySelector('#status').textContent.includes(t),t)
+  assert.deepEqual(await p.locator('#model option').evaluateAll(opts=>opts.map(o=>o.value)),['','H4','H','other'])
+  if(lite){
+    await p.waitForFunction(()=>document.querySelector('#model').value==='H4')
+    await p.selectOption('#model','H')
+    await p.waitForURL('**/?model=H#identify')
+  }
+  const wait=t=>p.waitForFunction(t=>document.querySelector('#status').textContent.includes(t),t).catch(async err=>{console.error(await p.locator('#status').textContent(),errors);throw err})
   await wait('BIN e limite')
   const f=p.frameLocator('iframe')
   await f.locator('#info').filter({hasText:/^MENU/}).first().waitFor({state:'attached'})
@@ -91,6 +126,43 @@ async function test(engine,model){
   await p.selectOption('#operation','restore');await upload(original)
   await p.click('#compare');await wait('Arquivos conferidos')
   assert.deepEqual(await p.evaluate(()=>ops),{uploads:pages*2,pointers:2,unsafe:0})
+  assert(await p.isDisabled('#install'))
+  await p.check('#risk')
+  p.once('dialog',d=>d.dismiss())
+  await p.click('#install')
+  assert.equal(await p.evaluate(()=>window.writes),0)
+  await p.evaluate(()=>window.armed=true)
+  await p.check('#risk')
+  p.once('dialog',d=>d.accept('INSTALAR '+model))
+  await p.click('#install');await wait('Instalação verificada')
+  assert.equal(await p.evaluate(()=>window.writes),Math.ceil(fw.length/2048))
+  assert(await p.evaluate(n=>window.flash.slice(n).every(v=>v===66),Math.ceil(fw.length/2048)*2048))
+  await p.click('#disconnect');await p.click('#connect');await wait(pages+' páginas')
+  await p.setInputFiles('#rollback',file);await p.check('#risk')
+  p.once('dialog',d=>d.accept('RESTAURAR '+model))
+  await p.click('#restore');await wait('Restauração verificada')
+  assert.equal(await p.evaluate(()=>window.writes),2*Math.ceil(fw.length/2048))
+  assert.equal(await p.evaluate(async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',window.flash)),x=>x.toString(16).padStart(2,'0')).join('')),hash)
+  // Interrupt after a sector erase and verify recovery survives reconnection.
+  await p.click('#read');await wait('idênticas')
+  const [again]=await Promise.all([p.waitForEvent('download'),p.click('#save')])
+  await p.setInputFiles('#disk',await again.path());await wait('Arquivo local')
+  await p.click('#trial');await wait('Ensaio em RAM')
+  await p.check('#risk')
+  await p.evaluate(()=>window.interrupt=3)
+  p.once('dialog',d=>d.accept('INSTALAR '+model))
+  await p.click('#install');await wait('USB interrompido')
+  assert(await p.isDisabled('#install'))
+  await p.click('#connect');await wait(pages+' páginas')
+  await p.setInputFiles('#rollback',file);await p.check('#risk')
+  p.once('dialog',d=>d.accept('RESTAURAR '+model))
+  await p.evaluate(()=>window.interrupt=1)
+  await p.click('#restore');await wait('USB interrompido')
+  await p.click('#connect');await wait(pages+' páginas')
+  await p.setInputFiles('#rollback',file);await p.check('#risk')
+  p.once('dialog',d=>d.accept('RESTAURAR '+model))
+  await p.click('#restore');await wait('Restauração verificada')
+  assert.equal(await p.evaluate(async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',window.flash)),x=>x.toString(16).padStart(2,'0')).join('')),hash)
   await p.evaluate(()=>unplug());await wait('desconectado');assert(await p.isDisabled('#trial'))
   await p.evaluate(()=>window.bad=true);await p.click('#connect');await wait(pages+' páginas')
   await p.click('#read');await wait('divergentes');assert(await p.isDisabled('#save'))
