@@ -1,3 +1,5 @@
+[**NanoVNA-H4 PT-BR experimental — simulador, compilação e segurança**](README.pt-BR.md)
+
 # Dude Tested and Friends firmware for the NanoVNA-H4
 
 Turn a NanoVNA-H4 into an easy, handheld antenna analyzer: hold it with the
