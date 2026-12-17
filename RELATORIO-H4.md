@@ -1,6 +1,6 @@
 # Entrega experimental H4 · 17/12/2026
 
-Firmware gerado no commit ee017d647f32931a619249e8cc723ef0f7ab3329. Entrega do HTML portátil em 9ff323f. A branch pt-br/h4 preserva os módulos upstream. O coordenador fez a integração, o ARM e o adaptador WebAssembly. Dois pesquisadores GPT-6 Luna High consultaram o upstream e prepararam o catálogo. GPT-6.1 Terra Medium fez inspeção visual. Sem Claw, push ou gravação.
+Firmware gerado no commit 07f56b25753b6c4a1f3116f70e3c06fdc3ce8674. Entrega do HTML portátil em 9ff323f. A branch pt-br/h4 preserva os módulos upstream. O coordenador fez a integração, o ARM e o adaptador WebAssembly. Dois pesquisadores GPT-6 Luna High consultaram o upstream e prepararam o catálogo. GPT-6.1 Terra Medium fez inspeção visual. Sem Claw, push ou gravação.
 
 A [DT-1.17](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/DT-1.17) corrige o [problema de sobreposição da 1.16](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/127) via [PR 138](https://github.com/HamRadioDude/NanoVNA-DipStick/pull/138). As [pré-releases da série 2 até test6](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/DT-2.0-test6) já mudam o formato e dividem a imagem. A [discussão 147](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/147) explica a pressão de memória. A tag estável já tem a bancada C automatizada, sem frontend interativo encontrado nela. Não foi feita busca exaustiva em todos os forks.
 
@@ -8,10 +8,10 @@ A [DT-1.17](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/DT-1.1
 
 | Medida | EN | PT-BR |
 |---|---:|---:|
-| BIN |145388|143088|
-| Até 0x08023800 |20|2320|
-| .text |84940|84996|
-| .rodata |59728|57372|
+| BIN |145388|143144|
+| Até 0x08023800 |20|2264|
+| .text |84940|85060|
+| .rodata |59728|57364|
 | .data |264|264|
 | .bss |31640|31640|
 | Vetores / exidx |416 / 8|416 / 8|
@@ -50,3 +50,7 @@ O agregado GNU size inclui outras seções, especialmente o heap em bss. A RAM f
 Corrigidos durante os testes um nome de banda longo demais para o buffer de calibração, ajuda cortada, conflito entre ABRIR e ABERTO, nomes internos de telas traduzidos, teclas largas, falta de glifos no indicador gigante e rótulo de banda fora do gráfico. HI foi preservado no indicador. Os avisos de compilação remanescentes incluem CMSIS sobre sp, diagnósticos de formatação dos testes e funções de análise sem protótipos no teste de importação que descarta essas rotinas ao linkar. O código original também os emite. Não são evidência de validação física.
 
 O navegador é um simulador com passos virtuais. Não cobre temporização elétrica, alvos físicos de toque, memória real, bootloader, RF ou SD físico. Não foram executados Firefox, Edge e Safari em aparelho. O serviço Tailscale foi verificado pela própria máquina, com HTTPS e endereço explicitamente resolvido e com navegação pelos dois motores via IP da tailnet. O teste remoto desde o iPhone permanece pendente.
+
+## Revisão de sobreposições
+
+O teste anterior verificava bordas, listas e teclas, mas falhou em detectar colisões entre textos independentes. A nova auditoria compara os limites dos glifos no mesmo quadro, descontando texto coberto por um retângulo opaco, e acrescenta 48 combinações de cabo, unidade, comprimento e terminação. A indicação de ponta fica no cabeçalho. O tamanho da leitura considera a largura da unidade e da conversão. A indicação de desvio da antena usa a diferença seguida de “acima da meta” ou “abaixo da meta”. Os gráficos reservam as laterais para as escalas e evitam desenhar o numeral 2 sobre 2:1. Nenhum cálculo de RF foi alterado.

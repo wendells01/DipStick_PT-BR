@@ -29,7 +29,7 @@ git switch pt-br/h4
 pt/build.sh
 python3 -m http.server 8136 --bind 127.0.0.1 --directory dist/site
 # Em outro terminal
-npm install --no-save playwright@1.66.0
+npm install --no-save playwright@1.61.1
 npx playwright install chromium webkit
 node pt/browser.cjs
 (cd dist && sha256sum -c SHA256SUMS)

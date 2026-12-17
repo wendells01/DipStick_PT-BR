@@ -42,8 +42,12 @@ for (let engine of [chromium,webkit]){
    if(i===3){await tap(220,175);await jog();await jog();await page.locator('canvas').screenshot({path:'dist/'+engine.name()+'-chart.png'})}
    await back('MENU')
  }
- await page.selectOption('#part','5')
- await row(4,'CABLE');await jog();await tap(130,462);await view('CABLE_TBL')
+ await page.selectOption('#part','1')
+ await row(4,'CABLE')
+ await tap(76,461);await jog() // open connector in metres, near-zero reading
+ const png=await page.evaluate(()=>lcd.toDataURL().split(',')[1])
+ require('fs').writeFileSync('dist/'+engine.name()+'-cable.png',Buffer.from(png,'base64'))
+ await page.selectOption('#part','5');await jog();await tap(130,462);await view('CABLE_TBL')
  await back('CABLE');await back('MENU')
  await row(7,'ADV');await row(2,'COAXT');await back('ADV');await back('MENU')
  await row(8,'SETTINGS');await tap(70,419);await view('ABOUT')
