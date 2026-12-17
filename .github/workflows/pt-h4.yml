@@ -1,0 +1,58 @@
+name: H4 PT-BR
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publicar o simulador em Pages
+        type: boolean
+        default: false
+  pull_request:
+    paths: ['pt/**', '.github/workflows/pt-h4.yml']
+permissions:
+  contents: read
+jobs:
+  h4:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi fonts-dejavu-core emscripten
+          python3 -m venv .venv
+          .venv/bin/pip install Pillow==12.3.0
+          source .venv/bin/activate
+          pt/build.sh
+      - run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium webkit
+          python3 -m http.server 8136 --bind 127.0.0.1 -d dist/site &
+          node pt/browser.cjs | tee dist/browser.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H4-experimental
+          path: |
+            dist/*/H4.*
+            dist/*/*.log
+            dist/*/*.txt
+            dist/*.log
+            dist/*.png
+            dist/*.txt
+            dist/SHA256SUMS
+            dist/site
+      - if: github.event_name == 'workflow_dispatch' && inputs.publish
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/site
+  pages:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: h4
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

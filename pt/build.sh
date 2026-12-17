@@ -53,6 +53,6 @@ for lang in en pt; do
  pt/web.sh "$lang" "$stage"
  rm -rf -- "$stage"
 done
-cp pt/index.html LICENSE pt/fonts/OFL.txt dist/site/
+cp pt/index.html LICENSE pt/fonts/{OFL,DejaVu}.txt dist/site/
 python3 pt/gallery.py
 (cd dist; sha256sum {en,pt}/H4.{bin,hex,elf,map} site/*.{js,wasm} > SHA256SUMS)

@@ -34,7 +34,22 @@ for (let engine of [chromium,webkit]){
  await tap(80,40);await view('GROUPS')
  await jog();await view('BANDS')
  await jog();await view('CHECK')
+ const back=async target=>{await page.click('#back');await view(target)}
+ const row=async(i,target)=>{await tap(70,40+36*i);await view(target)}
+ await tap(150,250);await view('KEYPAD');await back('CHECK');await back('MENU')
+ for(const [i,target] of [[1,'MULTI'],[2,'TUNE'],[3,'CHART'],[5,'SAVED']]){
+   await row(i,target)
+   if(i===3){await tap(220,175);await jog();await jog();await page.locator('canvas').screenshot({path:'dist/'+engine.name()+'-chart.png'})}
+   await back('MENU')
+ }
  await page.selectOption('#part','5')
+ await row(4,'CABLE');await jog();await tap(130,462);await view('CABLE_TBL')
+ await back('CABLE');await back('MENU')
+ await row(7,'ADV');await row(2,'COAXT');await back('ADV');await back('MENU')
+ await row(8,'SETTINGS');await tap(70,419);await view('ABOUT')
+ await back('SETTINGS');await back('MENU')
+ assert.equal(await page.evaluate(()=>visited.size),19)
+ await row(0,'CHECK')
  await page.selectOption('#lang','en');await page.waitForFunction(()=>localStorage.language==='en'&&document.querySelector('script[src="en.js"]')&&typeof m!=='undefined'&&!!m)
  await view('CHECK')
  assert.deepEqual(errors,[])
