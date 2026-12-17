@@ -47,7 +47,7 @@ jobs:
             dist/SHA256SUMS
             dist/site
       - if: github.event_name == 'workflow_dispatch' && inputs.publish
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
   pages:
