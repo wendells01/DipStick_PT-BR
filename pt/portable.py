@@ -10,5 +10,5 @@ const bundles = {'''+','.join(lang+':"'+base64.b64encode((site/(lang+'.js')).rea
 const binaries = {'''+','.join(lang+':"'+base64.b64encode((site/(lang+'.wasm')).read_bytes()).decode()+'"' for lang in ['pt','en'])+'''}
 script.src='data:text/javascript;base64,'+bundles[lang.value]
 ''')
-s=s.replace('await DipStick()', 'await DipStick({wasmBinary:Uint8Array.from(atob(binaries[lang.value]),c=>c.charCodeAt(0))})')
+s=s.replace("await DipStick({locateFile:path=>path+'?layout=2'})", 'await DipStick({wasmBinary:Uint8Array.from(atob(binaries[lang.value]),c=>c.charCodeAt(0))})')
 Path('dist/DipStick-H4.html').write_text(s)

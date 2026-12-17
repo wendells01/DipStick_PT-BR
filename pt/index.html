@@ -56,7 +56,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('de
 $('png').onclick=()=>{let a=document.createElement('a');a.href=lcd.toDataURL();a.download='H4.png';a.click()}
 $('replay').onclick=()=>{for(let args of events.slice())m._input(...args);draw()}
 let script=document.createElement('script');script.src=lang.value+'.js'
-script.onload=async()=>{m=await DipStick();if(localStorage[key])JSON.parse(localStorage[key]).forEach((s,i)=>state(i).set(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))
+script.onload=async()=>{m=await DipStick({locateFile:path=>path+'?layout=2'});if(localStorage[key])JSON.parse(localStorage[key]).forEach((s,i)=>state(i).set(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))
  env();m._start();draw();setInterval(()=>{if(!document.hidden)send(0)},300)}
 document.body.append(script)
 </script></html>

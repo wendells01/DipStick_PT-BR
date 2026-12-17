@@ -65,8 +65,28 @@ for expr in ['graph_x(m, m->band_lo) + 4','bx0 + 4']:
     s=s.replace(old,'if (m->band) dt_text(band_x('+expr+', m->band),')
 pos=s.index('static int graph_x(')
 s=s[:pos]+'''static int band_x(int x, const char *name) {
-  int right = DT_W - 4 - dt_text_width(&dt_font_small, name);
+  int right = DT_W - 76 - dt_text_width(&dt_font_small, name);
+  if (x < 40) x = 40;
   return x > right ? right : x;
 }
 '''+s[pos:]
+p.write_text(s)
+# Keep the status on the header line. Reserve space for the other unit
+# before choosing the readout font, including rounding across a decade.
+s=p.read_text()
+start=s.index('    int w = dt_text_width(&dt_font_huge, b1);',s.index('static void build_cable('))
+end=s.index('  } else\n    dt_text(18, y + 40',start)
+card=s[start:end]
+status=card[card.index('    dt_text(DT_W - 14, y + 26'):].replace('y + 26','y + 3')
+s=s[:start]+'''    const char *unit = m->cab_feet ? "ft" : "m";
+    fmt_len(b2, m->cab_len, !m->cab_feet);
+    const dt_font_t *num = &dt_font_huge;
+    int room = DT_W - 42 - dt_text_width(&dt_font_big, unit) - dt_text_width(&dt_font_body, b2);
+    if (dt_text_width(num, b1) > room) num = &dt_font_title;
+    int w = dt_text_width(num, b1);
+    dt_text(14, y + (num == &dt_font_huge ? 22 : 52), num, T->strong, DT_LEFT, dt_strdup(b1));
+    dt_text(14 + w + 6, y + 62, &dt_font_big, T->text, DT_LEFT, unit);
+    dt_text(DT_W - 14, y + 66, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
+'''+status+s[end:]
+s=s.replace('if (g != 2) dt_hline(DT_CHART_PX','if (g == 2) continue;\n    dt_hline(DT_CHART_PX')
 p.write_text(s)

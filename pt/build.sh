@@ -48,6 +48,7 @@ for lang in en pt; do
    (cd "$dest"; python3 ../../pt/audit.py "$stage"
     gcc -O1 -I"$stage" -I"$stage/vna_modules" "$stage/tools/sim/dt_sim.c" audit_dt*.c "$stage/vna_modules/dt_fonts.c" -lm -o check
     ./check >audit.log 2>issues.log
+    grep -q "48 cable layouts checked" audit.log
     test ! -s issues.log)
  fi
  pt/web.sh "$lang" "$stage"
