@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>DipStick • Bancada H4</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#10171d;color:#eef5f7;font:16px system-ui;max-width:840px;padding:12px}header,nav,label{display:flex;align-items:center;justify-content:space-between;gap:6px}header{margin:0 0 14px}b{color:#69dfc0}main{display:grid;grid-template-columns:minmax(320px,1.2fr) 1fr;gap:20px}section,aside{background:#1b262e;padding:14px;border-radius:16px}canvas{display:block;touch-action:none;width:100%;max-width:var(--size,352px);margin:auto;border-radius:5px}button,input,select,a{color:inherit;background:#2c3c48;border:1px solid #455865;border-radius:8px;padding:9px;font:inherit;max-width:100%}button,a,select{cursor:pointer}button{touch-action:none;user-select:none;-webkit-user-select:none;flex:1}button:active{background:#247864}nav{margin-top:10px}label{margin:8px 0}input{width:110px}select{width:100%}small,summary{color:#b3c9d4}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}section:fullscreen{overflow:auto}section:fullscreen canvas{max-width:min(100%,57vh)}@media(max-width:680px){main{display:block}aside{margin-top:12px}section{padding:8px}header{font-size:14px}body{padding:7px}}
+</style>
+<header><strong><b>DipStick</b> / NanoVNA-H4</strong><select style="width:auto" id="lang"><option value="pt">Português</option><option value="en">English</option></select></header>
+<div id="tools" style="margin:18px 0 24px"><a href="installer/">Instalador USB · H4</a> <small>Somente leitura</small></div>
+<main><section id="device"><canvas width="320" height="480" id="lcd"></canvas>
+<nav><button data-k="3">▲</button><button data-k="2">Jog</button><button data-k="4">▼</button><button id="back">Voltar</button></nav>
+<nav><button id="reset">Reiniciar</button><button id="full">Ampliar</button><button id="png">PNG</button></nav>
+<label>Escala<input id="scale" type="range" min="240" max="420" value="352"></label>
+<small>↑ ↓ e Enter controlam o jog. Segure o jog ou use Esc para voltar. Toque no título para abrir a ajuda.</small></section>
+<aside><b>Bancada virtual</b><p><small>DT-1.17 · Dados simulados, sem conexão com RF.</small></p>
+<select id="part"><option value="0">Antena ajustável</option><option value="0">Curta (20 m)</option><option value="0">Longa (20 m)</option><option value="0">Fora da faixa</option><option value="1">OPEN · Aberto</option><option value="2">SHORT · Curto</option><option value="3">LOAD · 50 Ω</option><option value="6">Carga de 75 Ω</option><option value="5">Coaxial 50 Ω · aberto</option><option value="7">Coaxial 50 Ω · curto</option><option value="8">Coaxial 75 Ω · aberto</option><option value="9">Coaxial 75 Ω · curto</option><option value="4">Sem conexão</option></select>
+<div id="fields"></div>
+<select id="fault"><option>Sem falha</option><option>Erro ao salvar calibração</option><option>Picos de leitura</option><option>Sinal fraco</option></select>
+<p><small>Para calibrar, troque o acessório acima a cada etapa antes de medir.</small></p>
+<details><summary>Inspeção e cobertura</summary><pre id="info"></pre><button id="replay">Repetir na tela atual</button><p><a href="galeria/">Galeria EN / PT</a></p><pre id="log"></pre></details></aside></main>
+<script>
+const $=id=>document.getElementById(id), lcd=$('lcd'), ctx=lcd.getContext('2d'), img=ctx.createImageData(320,480), part=$('part')
+const lang=$('lang'), key='dt117-v1'
+lang.value=localStorage.language==='en'?'en':'pt'
+lang.onchange=()=>{localStorage.language=lang.value;location.reload()}
+const fields=[['Ressonância · MHz',14.05,.01,1500],['Resistência · Ω',50,1,5000],['Cabo · m',10,.1,500],['Fator de velocidade',.78,.01,1],['Perda · dB/10 m a 1 MHz',.05,0,10],['Bateria · mV',3950,2500,4300]]
+fields.forEach(([text,value,min,max],i)=>$('fields').insertAdjacentHTML('beforeend','<label>'+text+'<input type=number step=any id=f'+i+' value='+value+' min='+min+' max='+max+'></label>'))
+part.onchange=()=>{if(part.selectedIndex<4)$('f0').value=[14.05,15,13,27][part.selectedIndex];env()}
+function env(){m._environment(+part.value,...fields.map(([,v,a,b],i)=>Math.max(a,Math.min(b,Number($('f'+i).value||v)))),$('fault').selectedIndex)}
+$('fields').onchange=$('fault').onchange=env
+let m,events=[],visited=new Set(JSON.parse(sessionStorage.views||'[]')),last=''
+function state(i){return m.HEAPU8.subarray(m._storage(i),m._storage(i)+m._bytes(i))}
+function draw(){
+ let p=m._pixels(),a=img.data,h=m.HEAPU8
+ for(let i=0;i<a.length;i+=4){a[i]=h[p++];a[i+1]=h[p++];a[i+2]=h[p++];a[i+3]=255}
+ ctx.putImageData(img,0,0)
+ const view=m.UTF8ToString(m._screen_name());visited.add(view);sessionStorage.views=JSON.stringify([...visited])
+ $('info').textContent=view+' · '+m._selection()+' · aviso '+m._warning()+'\nFaltam: '+('MENU CHECK MULTI GROUPS BANDS CAL_SETUP CAL_STEP CAL_DONE SETTINGS ABOUT SAVED TUNE KEYPAD CHART CABLE HELP CABLE_TBL COAXT ADV'.split(' ').filter(s=>!visited.has(s)).join(' '))
+ const data=JSON.stringify([0,1,2,3].map(i=>btoa(String.fromCharCode(...state(i)))))
+ if(last!==data){localStorage[key]=data;last=data}
+}
+function send(k,x=0,y=0,t=0){if(!m)return
+ if(k){events.push([k,x,y,t]);$('log').textContent=JSON.stringify(events.slice(-30))}
+ m._input(k,x,y,Math.min(5000,t));draw()}
+for(const el of [lcd,...document.querySelectorAll('[data-k]')]){
+ let press
+ el.oncontextmenu=e=>e.preventDefault()
+ el.onpointerdown=e=>{if(!e.isPrimary)return;el.setPointerCapture(e.pointerId);let r=el.getBoundingClientRect();press=[e.timeStamp,Math.floor((e.clientX-r.left)*320/r.width),Math.floor((e.clientY-r.top)*480/r.height)]}
+ el.onpointercancel=()=>press=null
+ el.onpointerup=e=>{if(press&&e.isPrimary){send(+(el.dataset.k||1),press[1],press[2],e.timeStamp-press[0]);press=null}}
+}
+let keys={ArrowUp:3,ArrowDown:4,Enter:2,Escape:2},held={}
+onkeydown=e=>{if(keys[e.key]&&!e.target.matches('input,select')){e.preventDefault();held[e.key]??=e.timeStamp}}
+onkeyup=e=>{if(held[e.key]!=null){send(keys[e.key],0,0,e.key==='Escape'?700:e.timeStamp-held[e.key]);delete held[e.key]}}
+$('back').onclick=()=>send(2,0,0,700)
+$('reset').onclick=()=>location.reload()
+$('scale').oninput=e=>lcd.style.setProperty('--size',e.target.value+'px')
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('device').requestFullscreen?.()
+$('png').onclick=()=>{let a=document.createElement('a');a.href=lcd.toDataURL();a.download='H4.png';a.click()}
+$('replay').onclick=()=>{for(let args of events.slice())m._input(...args);draw()}
+let script=document.createElement('script');script.src=lang.value+'.js'
+script.onload=async()=>{m=await DipStick({locateFile:path=>path+'?layout=2'});if(localStorage[key])JSON.parse(localStorage[key]).forEach((s,i)=>state(i).set(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))
+ env();m._start();draw();setInterval(()=>{if(!document.hidden)send(0)},300)}
+document.body.append(script)
+</script></html>
