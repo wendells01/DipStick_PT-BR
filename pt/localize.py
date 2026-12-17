@@ -29,7 +29,7 @@ for p in [v/('dt_'+n+'.c') for n in ['ui','screens','analyzer']]+list(v.glob('dt
         text=text.replace('"ABRIR"','"ABERTO"')
     p.write_text(text)
 p=root/'ui.c'
-p.write_text(''.join(token.sub(replace,line) if 'TOUCH %s *' in line or 'getTouchPoint(x' in line else line for line in p.read_text().splitlines(True)))
+p.write_text(''.join(token.sub(replace,line) if 'DFU: Device' in line or 'To exit DFU' in line or 'TOUCH %s *' in line or 'getTouchPoint(x' in line else line for line in p.read_text().splitlines(True)))
 (root/'inventory.json').write_text(json.dumps(dict(missing=sorted(seen-catalog.keys()),obsolete=sorted(catalog.keys()-seen)),ensure_ascii=False,indent=2))
 p = root/'tools/sim/dt_sim.c'
 catalog.update(json.loads((here/'expected.json').read_text()))

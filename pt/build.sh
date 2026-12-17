@@ -21,6 +21,11 @@ bash tools/host_tests.sh >dist/host.log
  ../../dist/import
 ) >>dist/host.log
 for lang in en pt; do
+ if [[ $lang == en && ${REUSE_EN:-0} == 1 ]]; then
+   (cd dist; grep -E "  (en/|site/en\.)" SHA256SUMS | sha256sum -c -)
+   grep -q "72 screenshots compared, 0 different" dist/en/tests.log
+   continue
+ fi
  stage=$(pt/tree.sh "$lang")
  dest="$PWD/dist/$lang"
  version=DT-1.17
