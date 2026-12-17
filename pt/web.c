@@ -1,5 +1,15 @@
 #include <emscripten.h>
+#ifdef DT_LITE_SMITH
+#include "dtl_sim.c"
+static const char *view_name[]={"MENU","CHECK","BANDS","TUNE","CHART","CABLE","COAX","CAL_SETUP","CAL_STEP","CAL_DONE","ABOUT","HF","SMITH","KEYPAD","SETTINGS"};
+#define U L
+#define web_mv sim_vbat
+#define weak_all weak_uhf
+#define DT_CFG_FLAGS L_CFG_FLAGS
+#define DT_FLAG_ROT_ALT L_FLAG_ROT_ALT
+#else
 #include "dt_sim.c"
+#endif
 #define API EMSCRIPTEN_KEEPALIVE
 API void *pixels(void) { return fb; }
 API const char *screen_name(void) { return view_name[U.view]; }
@@ -26,7 +36,7 @@ API void input(int kind,int x,int y,int ms) {
   if(kind==0) loop_once();
   if(kind==1) {
     web_hold=ms/10;
-    if(DT_CFG_FLAGS & DT_FLAG_ROT_ALT) tap(319-x,479-y);
+    if(DT_CFG_FLAGS & DT_FLAG_ROT_ALT) tap(LCD_HEIGHT-1-x,LCD_WIDTH-1-y);
     else tap(x,y);
   }
   if(kind==2) { if(ms>=600) long_push(); else push(); }

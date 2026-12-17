@@ -57,5 +57,6 @@ done
 cp pt/index.html LICENSE pt/fonts/{OFL,DejaVu}.txt dist/site/
 python3 pt/gallery.py
 python3 pt/portable.py
+pt/lite.sh
 pt/site.sh
-(cd dist; sha256sum {en,pt}/H4.{bin,hex,elf,map} site/*.{js,wasm} > SHA256SUMS)
+(cd dist; sha256sum lite/H.{bin,hex,elf,map} {en,pt}/H4.{bin,hex,elf,map} site/*.{js,wasm} > SHA256SUMS)

@@ -39,6 +39,7 @@ jobs:
           name: H4-experimental
           path: |
             dist/*/H4.*
+            dist/lite/H.*
             dist/*/*.log
             dist/*/*.txt
             dist/*.log
