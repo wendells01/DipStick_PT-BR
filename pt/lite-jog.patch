@@ -1,0 +1,68 @@
+--- a/vna_modules/dtl_ui.c
++++ b/vna_modules/dtl_ui.c
+@@ -1406,7 +1406,17 @@
+   int n = l_list_len();
+   if (n) { L.sel = (L.sel + n + dir) % n; L.dfu_armed = 0; L.dirty = true; return; }
+   switch (L.view) {
+-    case LV_CHECK: l_band_step(dir); break;
++    case LV_CHECK: {  // Match the H4: jog adjusts TARGET, touch keys select bands.
++      if (dt_band < 0 || frequency1 <= frequency0) break;
++      freq_t step = (dt_band_hi(dt_band) - dt_band_lo(dt_band)) / 50;
++      if (!step) step = 1;
++      freq_t t = dt_target_freq ? dt_target_freq : get_sweep_frequency(ST_CENTER);
++      if (t < frequency0 || t > frequency1) break;
++      if (dir > 0) t += step < frequency1 - t ? step : frequency1 - t;
++      if (dir < 0) t -= step < t - frequency0 ? step : t - frequency0;
++      if (dt_target_freq != t) { dt_target_freq = t; L.live = true; }
++      break;
++    }
+     case LV_CHART: case LV_SMITH: case LV_HF: L.marker += dir * (sweep_points > 60 ? 2 : 1); L.live = true; break;
+     case LV_TUNE: {
+       freq_t st = l_tune_steps[L.tune_step], f = L.tune_f;
+@@ -1545,10 +1555,10 @@
+ // Jog held left or right: keep moving until it is let go, as on the H4 (dt_jog_hold).
+ // Starts after 0.4 s, then about 8 steps a second, faster after 2 s and again after
+ // 4 s. The screen updates every step; sweeps wait until the jog is released.
+-// Keep band and coax selection at one step per press.
++// Keep coax selection at one step per press.
+ #define L_HOLD_DELAY MS2ST(400)
+ static void l_jog_hold(int d) {
+-  if (L.view == LV_CHECK || L.view == LV_CABLE) return;
++  if (L.view == LV_CABLE) return;
+   systime_t t0 = chVTGetSystemTimeX(), last = t0;
+   int n = 0;
+   if (L.dirty || L.live) l_render();
+--- a/tools/sim/dtl_sim.c
++++ b/tools/sim/dtl_sim.c
+@@ -654,8 +654,29 @@
+       printf("     Tune held 5 s: %d steps\n", n);
+       expect("held 5 s in Tune: speeds up (more than 50 steps)", n > 50); }
+     long_push(); L.sel = LM_CHECK; push(); loop_once();
+-    { int b = dt_band, sv = config_saves; jog_hold(1, 2000);
+-      expect("Antenna Check band: no repeat (each band is saved)", dt_band == (b + 1) % DT_BAND_COUNT && config_saves <= sv + 1); }
++    { int original = dt_band;
++      l_open_band(11); l_go(LV_CHECK, 0); loop_once(); loop_once(); // 2 m
++      int sv = config_saves;
++      freq_t t = dt_target_freq, start = frequency0, stop = frequency1;
++      jog(1);
++      expect("2m jog increases target without changing band", dt_band == 11 && dt_target_freq > t);
++      live_check("2m jog redraw");
++      jog(-1);
++      expect("2m reverse jog returns to target", dt_target_freq == t);
++      jog_hold(1, 1400);
++      expect("2m held jog advances repeatedly", dt_target_freq > t + (dt_band_hi(11)-dt_band_lo(11))/50);
++      dt_target_freq = stop - 1; jog(1); jog(1);
++      expect("upper edge clamps without changing band", dt_target_freq == stop && dt_band == 11);
++      dt_target_freq = start + 1; jog(-1); jog(-1);
++      expect("lower edge clamps without changing band", dt_target_freq == start && dt_band == 11);
++      expect("jog preserves sweep and flash", config_saves == sv && frequency0 == start && frequency1 == stop);
++      tap(90,300);
++      expect("touch BAND+ still changes band once", dt_band == 12 && config_saves == sv + 1);
++      tap(30,300);
++      expect("touch BAND- returns to 2m", dt_band == 11);
++      l_open_band(original); tap(90,300);
++      expect("touch band step saves once", dt_band == (original + 1) % DT_BAND_COUNT);
++    }
+     long_push(); L.sel = LM_CABLE; push();
+     { int c = L_CFG_COAX, sv = config_saves;
+       jog_hold(1, 2000);

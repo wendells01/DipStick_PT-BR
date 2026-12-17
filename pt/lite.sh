@@ -14,6 +14,7 @@ git archive lite-0.16 | tar -x -C "$src"
   mkdir -p "$out/en"
   mv out_lite/*.ppm "$out/en/"
 )
+patch -d "$src" -p1 --fuzz=0 < pt/lite-jog.patch
 python3 pt/lite.py "$src"
 cp "$src/inventory.json" "$out/"
 stage="$src/tools/sim"

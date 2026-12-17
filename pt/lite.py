@@ -37,8 +37,8 @@ p.write_text(s)
 p=v/'dt_analyzer.c'
 p.write_text(p.read_text().replace('"BAND"','"FAIXA"').replace('"Region ',r'"Regi\210o '))
 p=root/'nanovna.h'
-p.write_text(p.read_text().replace('"Lite 0.16-smith"','"Lite 0.16-smith PT"'))
+p.write_text(p.read_text().replace('"Lite 0.16-smith"','"Lite 0.16-smith PT2"'))
 p=root/'ui.c'
 p.write_text(p.read_text().replace('TOUCH %s *','TOQUE %s *').replace('UPPER LEFT','SUP. ESQ.').replace('LOWER RIGHT','INF. DIR.').replace('DFU: Device Firmware Update Mode','DFU: gravar novo firmware').replace('To exit DFU mode, please reset device yourself.','Reinicie para sair do modo DFU.'))
 p=root/'tools/sim/dtl_sim.c'
-p.write_text(token.sub(convert,p.read_text()).replace('"Lite 0.9"','"Lite 0.16-smith PT"'))
+p.write_text(token.sub(convert,p.read_text()).replace('"Lite 0.9"','"Lite 0.16-smith PT2"'))
