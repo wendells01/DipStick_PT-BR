@@ -1,5 +1,5 @@
 import {BASE,SIZE,PAGE,LENGTH,checkRange,checkMap,requireOK} from './safety.mjs'
-export async function openReader(usb,progress){
+export async function openReader(usb,progress,log=()=>{}){
   const {dfu,dfuse}=window
   requireOK(usb.vendorId===0x0483&&usb.productId===0xdf11,'Identificador USB incompatível.')
   const choices=dfu.findDeviceDfuInterfaces(usb).filter(s=>s.alternate.interfaceProtocol===2&&
@@ -12,14 +12,17 @@ export async function openReader(usb,progress){
     s.name=(await new dfu.Device(usb,s).readInterfaceNames())?.[1]?.[0]?.[0]
     await usb.close()
   }
-  requireOK(/^@Internal Flash\s*\/0x08000000\/0*(?:128|64)\*0*2Kg\s*$/.test(s.name),'Descritor de flash desconhecido ou capacidade não garantida.')
+  log('Mapa DFU '+String(s.name).slice(0,120))
+  requireOK(/^@Internal Flash\s*\/\s*0x08000000\s*\/\s*0*(?:128|64)\s*\*\s*0*2\s*K\s*g\s*$/.test(s.name),'Descritor de flash desconhecido ou capacidade não garantida.')
   const dev=new dfuse.Device(usb,s)
   checkMap(dev.memoryInfo)
+  log('Abrindo a interface USB de flash interna…')
   await dev.open()
   const cfg=dfu.parseConfigurationDescriptor(await dev.readConfigurationDescriptor(0))
   const func=cfg.descriptors.find(d=>d.bDescriptorType===0x21&&d.bcdDFUVersion===0x011a)
-  requireOK(cfg.bConfigurationValue===1&&func&&(func.bmAttributes&2)&&func.wTransferSize===2048,
-    'Dispositivo sem suporte confirmado à leitura DfuSe de 2 KiB.')
+  log('DfuSe '+(func?.bcdDFUVersion?.toString(16)??'não reconhecido')+' • transferência '+(func?.wTransferSize??'?')+' bytes • atributos '+(func?.bmAttributes??'?'))
+  requireOK(cfg.bConfigurationValue===1&&func&&(func.bmAttributes&2)&&[1024,PAGE].includes(func.wTransferSize),
+    'Dispositivo sem suporte confirmado à leitura DfuSe em blocos de 1 ou 2 KiB.')
   dev.startAddress=BASE
   dev.logDebug=dev.logInfo=()=>{}
   // The only outbound data allowed is a pointer for reads, or the exact
@@ -42,11 +45,39 @@ export async function openReader(usb,progress){
     return n
   }
   const read=async pass=>{
-    requireOK(usb.opened && await dev.getState()===dfu.dfuIDLE,'DFU ocupado ou em erro. Reconecte o aparelho.')
-    dev.logProgress=n=>progress(pass,n)
-    return new Uint8Array(await (await dev.do_upload(func.wTransferSize,SIZE)).arrayBuffer())
+    requireOK(usb.opened,'USB fechado.')
+    let state=await dev.getState()
+    log('Leitura '+pass+' • estado DFU '+state)
+    // Never send GETSTATUS in a pending download/manifestation state.
+    if(state===dfu.dfuERROR && pass===1){
+      const status=await dev.getStatus()
+      log('Erro DFU anterior '+status.status)
+      requireOK(status.status!==11,'Leitura recusada (errVENDOR). Não altere a proteção da flash.')
+      await dev.clearStatus()
+      state=await dev.getState()
+    }
+    if(state===dfu.dfuUPLOAD_IDLE && pass===1){
+      await dev.abortToIdle()
+      state=await dev.getState()
+    }
+    requireOK(state===dfu.dfuIDLE,'DFU ocupado ou em erro ('+state+'). Reconecte o aparelho em DFU.')
+    let received=0
+    dev.logProgress=n=>{received=n;progress(pass,n)}
+    try{
+      const bytes=new Uint8Array(await (await dev.do_upload(func.wTransferSize,SIZE)).arrayBuffer())
+      requireOK(bytes.length===SIZE,'Leitura incompleta.')
+      return bytes
+    }catch(error){
+      log('Falha na leitura '+pass+' após '+received+' de '+SIZE+' bytes.')
+      if(usb.opened && await dev.getState().catch(()=>null)===dfu.dfuERROR){
+        const status=await dev.getStatus()
+        log('Código DFU '+status.status)
+        requireOK(status.status!==11,'Leitura recusada (errVENDOR). Não altere a proteção da flash.')
+      }
+      throw error
+    }
   }
-  read.writable=!!(func.bmAttributes&1) && !!usb.serialNumber?.trim()
+  read.writable=func.wTransferSize===PAGE && !!(func.bmAttributes&1) && !!usb.serialNumber?.trim()
   read.program=async (image,current,first,valid,tick)=>{
     const limit=Math.ceil(LENGTH/PAGE)*PAGE
     checkRange(limit)

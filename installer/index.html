@@ -30,10 +30,10 @@
 <button id="connect" disabled>Conectar via USB</button> <button id="disconnect" disabled>Desconectar</button>
 </section>
 <section><h2>2 · Guarde uma cópia local</h2>
-<p>Vamos ler os <span id="capacity">256 KiB</span> duas vezes e comparar os bytes e o SHA-256. Salve o BIN e selecione o arquivo salvo para confirmar. O conteúdo permanece no navegador e no seu disco.</p>
+<p>Vamos ler os <span id="capacity">256 KiB</span> duas vezes e comparar os bytes e o SHA-256. Escolha “Salvar e verificar” para conferir a cópia no disco ou baixe o BIN e reabra o arquivo manualmente. O conteúdo permanece no navegador e no seu disco.</p>
 <div class="meter"><progress id="progress" max="100" value="0"></progress><div role="status" id="status">Aguardando identificação</div></div>
-<button id="read" disabled>Ler duas vezes</button> <button id="save" disabled>Salvar backup</button>
-<label>Reabrir a cópia salva<input type="file" id="disk" accept=".bin" disabled></label>
+<button id="read" disabled>Ler duas vezes</button> <button id="saveAs" hidden disabled>Salvar e verificar</button> <button id="save" disabled>Baixar BIN</button>
+<label>Reabrir o BIN baixado manualmente<input type="file" id="disk" accept=".bin" disabled></label>
 <output id="backup"></output></section>
 <section><h2>3 · Confira o firmware</h2>
 <p id="image">H4 · DT-1.17 PT-BR · experimental · 143.144 bytes<br>Aplicação em 0x08000000. O limite de segurança é 0x08023800. A série DT-2.x usa duas regiões e está bloqueada neste instalador.</p>
@@ -60,4 +60,4 @@ sha256sum h4-a.bin h4-b.bin</pre>
 <p>Se houver qualquer divergência, pare. Não apague o chip nem mude os option bytes. Uma restauração integral externa substitui também as calibrações. Use exclusivamente a cópia verificada daquele aparelho após liberação técnica. <a href="https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md">Procedimento oficial DT-1.17</a>.</p></details>
 <section><h2>Diagnóstico</h2><pre id="log"></pre><button id="export">Salvar registro</button></section>
 <footer><a href="https://github.com/wendells01/DipStick_PT-BR">Código-fonte e ajuda</a> · USB com <a href="https://github.com/devanlai/webdfu">WebDFU</a> · <a href="vendor/LICENSE">Licença ISC</a> · Referência funcional <a href="https://nanovna.n0luv.com/">N0LUV</a></footer></div></main>
-<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=3"></script></html>
+<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=4"></script></html>

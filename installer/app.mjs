@@ -1,7 +1,7 @@
 import {transaction} from './transaction.mjs'
 import {rehearse} from './rehearsal.mjs'
 import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs'
-import {openReader} from './reader.mjs?v=3'
+import {openReader} from './reader.mjs?v=4'
 const $=id=>document.getElementById(id)
 document.body.dataset.model=MODEL
 $('model').value=MODEL
@@ -50,7 +50,7 @@ function update(){
   $('install').disabled=!ready||rollback||!confirmed||!rehearsed||!$('risk').checked
   $('restore').disabled=!ready||!rollback||!$('risk').checked
   $('read').disabled=!read||busy
-  $('save').disabled=!copy||busy
+  $('save').disabled=$('saveAs').disabled=!copy||busy
   $('disk').disabled=!saved||busy
   $('trial').disabled=!confirmed||!firmware||busy
   $('candidate').disabled=$('check').disabled=busy||!crypto.subtle
@@ -110,14 +110,15 @@ for(const id of ['model','rev','confirm'])$(id).onchange=()=>{
 navigator.usb?.addEventListener('disconnect',e=>{if(usb===e.device)disconnect()})
 $('disconnect').onclick=disconnect
 $('connect').onclick=()=>run(async valid=>{
+  report('Conexão '+MODEL+' · '+$('rev').value+' · selecione STM32 BOOTLOADER em DFU.')
   const selected=await navigator.usb.requestDevice({filters:[{vendorId:0x0483,productId:0xdf11}]})
   valid();usb=selected;update()
   report('STM32 selecionado. Conferindo a interface e o mapa…')
   const reader=await timeout(openReader(usb,(pass,n)=>{
     valid();if(!writing)$('progress').value=100*((pass-1)*SIZE+n)/(2*SIZE)
-  }))
+  },text=>{valid();report(text)}))
   valid();read=reader
-  report(MODEL+' '+$('rev').value+' informado. DFU 0483:df11 • flash interna de '+SIZE/2048+' páginas de 2 KiB.'+(reader.writable?'':' Somente leitura. Série USB ou suporte à gravação ausente.'))
+  report(MODEL+' '+$('rev').value+' informado. DFU 0483:df11 • flash interna de '+SIZE/2048+' páginas de 2 KiB.'+(reader.writable?'':' Somente leitura. Gravação exige série USB, transferência de 2 KiB e suporte a download.'))
 },true)
 $('read').onclick=()=>run(async valid=>{
   invalidate();saved=confirmed=false;copy=digest=null
@@ -130,12 +131,36 @@ $('read').onclick=()=>run(async valid=>{
   await checkBackup(data,sum)
   valid();copy=data;digest=sum
   $('backup').textContent='SHA-256 • '+sum
-  report('Duas leituras idênticas. Salve o backup e reabra a cópia.')
+  report('Duas leituras idênticas. Salve e verifique o backup.')
 },true)
 $('save').onclick=()=>{
   download(copy,MODEL+'-'+$('rev').value+'-'+digest+'.bin')
   saved=true;update()
+  report('Download solicitado. Verifique a pasta Downloads e reabra o BIN salvo abaixo.')
+
 }
+$('saveAs').hidden=typeof window.showSaveFilePicker!=='function'
+$('saveAs').onclick=()=>run(async valid=>{
+  invalidate();confirmed=saved=false
+  const handle=await window.showSaveFilePicker({
+    suggestedName:MODEL+'-'+$('rev').value+'-'+digest+'.bin',
+    types:[{description:'Backup NanoVNA',accept:{'application/octet-stream':['.bin']}}]
+  })
+  valid()
+  requireOK((await handle.getFile()).size===0,'Escolha um arquivo novo para preservar cópias anteriores.')
+  valid()
+  const bytes=copy
+  const output=await handle.createWritable()
+  try{valid();await output.write(bytes);valid();await output.close()}
+  catch(e){await output.abort().catch(()=>{});throw e}
+  valid()
+  const local=await handle.getFile()
+  requireOK(local.size===SIZE,'Arquivo salvo incompleto.')
+  await checkBackup(new Uint8Array(await local.arrayBuffer()),digest)
+  valid();saved=confirmed=true
+  $('disk').value=''
+  report('Backup salvo e relido do disco. SHA-256 confirmado. Guarde outra cópia.')
+})
 $('disk').onchange=()=>run(async valid=>{
   invalidate();confirmed=false
   const f=$('disk').files[0]
