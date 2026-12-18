@@ -62,3 +62,15 @@ footer{font-size:14px}
 #step{color:#ffda32}
 
 button[hidden]{display:none}
+
+.credits{border-left:2px solid var(--mint);padding-left:12px;color:#bac5cc;font-size:15px;line-height:1.6}
+.credits strong{color:#fff}
+.credits a{white-space:nowrap}
+#identify ol{padding-left:1.45em}
+#identify li{margin:10px 0}
+#identify li::marker,#zadig summary{color:var(--sun)}
+#zadig{background:#101519;padding:16px;scroll-margin-top:12px}
+#zadig a{text-decoration:underline}
+#identify code,#identify kbd{color:var(--mint);white-space:nowrap}
+@media(max-width:520px){.credits{font-size:14px}.action{flex-wrap:wrap}.action a{padding:13px 10px}.action small{font-size:11px}}
+.credits span{white-space:nowrap}.credits{text-wrap:balance}

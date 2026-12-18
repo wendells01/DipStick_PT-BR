@@ -1,32 +1,50 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Instalador • DipStick Brasil</title><link rel="stylesheet" href="style.css">
+<title>Instalador • DipStick Brasil</title><link rel="stylesheet" href="style.css?v=7">
 <header><div class="bar">
 <div class="brand"><svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true"><path d="M1 18h9l4-10 7 23 7-27 5 14h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>DipStick <i>BR</i></div>
 <a href="#usb">Instalador</a><a href="https://github.com/wendells01/DipStick_PT-BR">GitHub ↗</a></div></header>
 <main><div class="hero"><div class="intro"><div class="tag">ANALISADOR DE ANTENAS &nbsp; / &nbsp; PT-BR</div>
 <h1>Seu NanoVNA<br><em>em português.</em></h1>
+<div class="credits">Tradução e adaptação brasileira por <span><strong>Wendell</strong> · <a href="https://github.com/wendells01">@wendells01</a></span><br>
+Firmware original de <a href="https://github.com/HamRadioDude/NanoVNA-DipStick">HamRadioDude e colaboradores</a></div>
 <p>Escolha seu modelo e experimente o firmware direto no navegador. Toque na tela do simulador para navegar.</p>
 <div class="models">
 <a class="pick" id="pickH4" href="?model=H4"><strong>NanoVNA-H4</strong>4″ &nbsp;·&nbsp; DT-1.17</a>
 <a class="pick" id="pickH" href="?model=H"><strong>NanoVNA-H</strong>2,8″ &nbsp;·&nbsp; Lite Smith</a>
 </div>
-<div class="action"><a href="#usb">Preparar backup <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div></div>
+<div class="action"><a href="#usb">Instalar firmware PT-BR <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div></div>
 <div class="stage">
 <svg viewBox="0 0 620 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 42 140 235 T310 125 T460 96 T620 175"/><path d="M0 230 C90 230 110 48 220 52 S410 280 495 210 S536 54 620 38"/></svg>
 <div class="case"><b></b><b></b><div class="plate"><span id="unit"></span> <small>CH0 &nbsp; / &nbsp; CH1</small></div>
 <iframe title="Simulador interativo DipStick" id="preview"></iframe></div>
 <div class="caption"><span>Simulação interativa</span><a id="expand">Bancada completa ↗</a></div>
 </div></div>
-<div id="usb"><div class="tag">USB &nbsp; / &nbsp; WEBDFU</div><h2>Backup e verificação</h2>
+<div id="usb"><div class="tag">USB &nbsp; / &nbsp; WEBDFU</div><h2>Instalação e backup</h2>
 <div class="notice"><strong>Instalação experimental · sem teste em hardware</strong><br>Um modelo errado ou uma interrupção pode impedir a inicialização e exigir recuperação por DFU. Use alimentação estável. Se tiver dúvida sobre a placa, pare.</div>
 <p id="compat"></p>
 <section id="identify"><h2>1 · Identifique o aparelho</h2>
 <label>Modelo<select id="model"><option value="">Selecione</option><option value="H4">NanoVNA-H4 · 4 polegadas</option><option value="H">NanoVNA-H · 2,8 polegadas</option><option value="other">Outro modelo / não sei</option></select></label>
 <label>Revisão da etiqueta<select id="rev"><option value="">Não identificada</option><option>4.2</option><option>4.3_MS</option><option>4.4_ZK</option><option value="other">Outra / SI sem confirmação</option></select></label>
 <label><input id="confirm" type="checkbox"> Conferi o modelo e a revisão no aparelho.</label>
-<p id="board">O identificador USB 0483:df11 é comum a vários STM32. Ele não identifica a placa. Para entrar em DFU, segure o jog ao ligar o H4 com cabo de dados. A tela pode ficar escura.</p>
+<p id="board">Compare a revisão com a etiqueta do H4. Se não tiver certeza, pare antes de conectar.</p>
+<h3>Como entrar em modo DFU</h3>
+<ol>
+<li>Desligue o NanoVNA. Pressione o jog <strong>para dentro</strong>, como um clique, e mantenha-o pressionado ao ligar. Solte após um segundo. A tela costuma ficar escura.</li>
+<li>Conecte um <strong>cabo USB de dados</strong> diretamente ao computador. Feche outros programas que estejam usando o NanoVNA.</li>
+<li>No Chrome ou Edge, clique em <strong>Conectar via USB</strong>, selecione <strong>STM32 BOOTLOADER</strong> e confirme. O ID <code>0483:DF11</code> é compartilhado por vários STM32. Confira o modelo na etiqueta.</li>
+</ol>
+<details id="zadig"><summary>O NanoVNA não aparece? Veja como usar o Zadig no Windows</summary>
+<p>Se o navegador já conecta ao aparelho, mantenha o driver atual. A configuração do driver pode variar de um PC para outro.</p>
+<ol>
+<li>Com o NanoVNA em DFU, pressione <kbd>Win + X</kbd> e abra o <strong>Gerenciador de Dispositivos</strong>. Desconecte e reconecte o cabo para identificar a entrada do aparelho.</li>
+<li>Se nada mudar, teste outro cabo de dados e outra porta. Confirme o modo DFU antes de trocar qualquer driver.</li>
+<li>Se <strong>STM32 BOOTLOADER</strong> aparecer com um triângulo amarelo, confira o erro em Propriedades. Se o driver estiver ausente ou incompatível, baixe o <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">Zadig oficial ↗</a> e execute como administrador.</li>
+<li>No Zadig, marque <strong>Options → List All Devices</strong>. Selecione apenas <strong>STM32 BOOTLOADER</strong> e confira o USB ID <code>0483 DF11</code>. Se o nome ou o ID não corresponder, pare. Nunca troque o driver da porta serial (COM) ou de outro dispositivo.</li>
+<li>Selecione <strong>WinUSB</strong> à direita e clique em <strong>Install Driver</strong> ou <strong>Replace Driver</strong>. Se o WinUSB já estiver ativo e sem erro, pule esta etapa.</li>
+<li>Reconecte em DFU. Confira se o aviso amarelo desapareceu e tente conectar novamente. Se ainda falhar, use <strong>Salvar registro</strong> em Diagnóstico. Não prossiga sem backup verificado.</li>
+</ol></details>
 <button id="connect" disabled>Conectar via USB</button> <button id="disconnect" disabled>Desconectar</button>
 </section>
 <section><h2>2 · Guarde uma cópia local</h2>
@@ -60,4 +78,4 @@ sha256sum h4-a.bin h4-b.bin</pre>
 <p>Se houver qualquer divergência, pare. Não apague o chip nem mude os option bytes. Uma restauração integral externa substitui também as calibrações. Use exclusivamente a cópia verificada daquele aparelho após liberação técnica. <a href="https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-1.17/README.md">Procedimento oficial DT-1.17</a>.</p></details>
 <section><h2>Diagnóstico</h2><pre id="log"></pre><button id="export">Salvar registro</button></section>
 <footer><a href="https://github.com/wendells01/DipStick_PT-BR">Código-fonte e ajuda</a> · USB com <a href="https://github.com/devanlai/webdfu">WebDFU</a> · <a href="vendor/LICENSE">Licença ISC</a> · Referência funcional <a href="https://nanovna.n0luv.com/">N0LUV</a></footer></div></main>
-<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=6"></script></html>
+<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=7"></script></html>
