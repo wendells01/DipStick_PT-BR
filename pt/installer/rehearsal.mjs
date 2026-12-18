@@ -1,4 +1,4 @@
-import {SIZE,BASE,PAGE,STOCK,checkBackup,checkFirmware,checkMap,checkRange,verify,requireOK} from './safety.mjs'
+import {SIZE,BASE,PAGE,STOCK,checkBackup,checkFirmware,checkMap,checkRange,verify,requireOK} from './safety.mjs?v=6'
 
 // WebDFU owns the page/transfer loop. Its transport here has no USB handle.
 export async function rehearse(backup,digest,firmware,progress){

@@ -4,11 +4,14 @@
 
 ## NanoVNA-H de 2,8″
 
+**Lite Smith PT2.** No Teste de antena, o jog desloca a frequência alvo dentro da varredura. Segure para repetir. FAIXA− e FAIXA+ na tela continuam trocando de banda. O H4 já usa esse comportamento. Teste em 2 m com `pt/jog-h4.sh` e `node pt/jog-browser.cjs` com o site local ativo. O BIN da primeira revisão só é reconhecido para recuperação de uma instalação registrada.
+
+
 A variante [Lite 0.16 Smith](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/lite-0.16) usa o STM32F072 e a tela vertical de 240 × 320. Inclui carta de Smith e requer remover o cartão SD. A imagem inglesa reproduzida com `SOURCE_DATE_EPOCH=1797112015 make -j2 TARGET=F072 SMITH=1 VERSION=lite-0.16` na tag 657ec6c5b6ec1afdb4040c7431f6da5ea5c89ac7 mede 86.224 bytes e tem SHA-256 `d96101752e78fd7c13e78cb1fa6e5d56126809a51064d3ca120024d3ba60d670`.
 
 Com as dependências abaixo e a tag lite-0.16 local, execute `pt/lite.sh` para gerar H.bin, HEX, ELF, MAP e logs em dist/lite, a galeria e o WASM. O build integrado `pt/build.sh` prepara os dois aparelhos. Use `pt/site.sh` após alterar o instalador. Abra /?model=H no servidor local. A interface usa dtl_ui.c por meio de dtl_sim.c e pt/web.c, com periféricos virtuais. O armazenamento é separado do H4. A versão do H no navegador só oferece português. Para comparar, use a galeria. Edite pt/lite.json e revise dist/lite/inventory.json. A geração de glifos, os formatos e a conversão compacta ficam em pt/lite.py. Reavalie a tag, os resultados e o mapa antes de atualizar os hashes autorizados.
 
-O BIN PT-BR tem 90.360 bytes, SHA-256 `90d7d88cf2a54cbb4eba5ecac7db9586043a00b382ac62f1898f4ed8d5f0e3ca`. Aumento de 4.136 bytes e margem de 7.944 bytes até o limite da aplicação. As seções .data e .bss permaneceram em 192 e 14.032 bytes. Sem teste físico ou medição dinâmica de pilha. As instruções abaixo sobre DT-1.17 e F303 são exclusivas do H4.
+O BIN PT-BR tem 90.500 bytes, SHA-256 `4bd3e4cec259f624a30f89cac0149f85de2e0395e9f5da35fcdf257eb64a92ef`. Aumento de 4.276 bytes e margem de 7.804 bytes até o limite da aplicação. As seções .data e .bss permaneceram em 192 e 14.032 bytes. Sem teste físico ou medição dinâmica de pilha. As instruções abaixo sobre DT-1.17 e F303 são exclusivas do H4.
 
 ## DipStick H4 em português brasileiro
 

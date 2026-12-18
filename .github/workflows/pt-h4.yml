@@ -27,11 +27,13 @@ jobs:
           .venv/bin/pip install Pillow==12.3.0
           source .venv/bin/activate
           pt/build.sh
+          pt/jog-h4.sh
       - run: |
           npm install --no-save playwright@1.61.1
           npx playwright install --with-deps chromium webkit
           python3 -m http.server 8136 --bind 127.0.0.1 -d dist/site &
           node pt/browser.cjs | tee dist/browser.log
+          node pt/jog-browser.cjs
           node pt/dfu-browser.cjs | tee dist/usb-browser.log
         shell: bash
       - uses: actions/upload-artifact@v4

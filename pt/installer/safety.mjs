@@ -1,8 +1,8 @@
 // Allowlist reviewed against the linker map for each target. Never derive from an uploaded file.
 export const LITE=new URLSearchParams(globalThis.location?.search).get('model')==='H'
-export const MODEL=LITE?'H':'H4', LENGTH=LITE?90360:143144
+export const MODEL=LITE?'H':'H4', LENGTH=LITE?90500:143144
 export const BASE=0x08000000, SIZE=LITE?131072:262144, PAGE=2048, STOCK=LITE?0x08018000:0x08023800
-export const SHA=LITE?'90d7d88cf2a54cbb4eba5ecac7db9586043a00b382ac62f1898f4ed8d5f0e3ca':'1a9dd0d0f450f7c45aa5b706ac7584fbfdbc058615dfa308f851943088a5b3f4'
+export const SHA=LITE?'4bd3e4cec259f624a30f89cac0149f85de2e0395e9f5da35fcdf257eb64a92ef':'1a9dd0d0f450f7c45aa5b706ac7584fbfdbc058615dfa308f851943088a5b3f4'
 export function requireOK(ok,msg){if(!ok)throw new Error(msg)}
 export async function hash(bytes){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
