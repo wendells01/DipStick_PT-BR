@@ -1,7 +1,7 @@
-import {transaction} from './transaction.mjs'
-import {rehearse} from './rehearsal.mjs'
-import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs'
-import {openReader} from './reader.mjs?v=4'
+import {transaction} from './transaction.mjs?v=6'
+import {rehearse} from './rehearsal.mjs?v=6'
+import {MODEL,LITE,LENGTH,SIZE,SHA,hash,checkFirmware,checkBackup,doubleRead,verify,requireOK} from './safety.mjs?v=6'
+import {openReader} from './reader.mjs?v=6'
 const $=id=>document.getElementById(id)
 document.body.dataset.model=MODEL
 $('model').value=MODEL
@@ -15,7 +15,7 @@ if(LITE){
 
   $('rev').replaceChildren(new Option('Não identificado',''),new Option('STM32F072 · 128 KiB confirmados','F072'),new Option('Outro / capacidade incerta','other'))
   $('board').textContent='Confirme o H de 2,8″ com STM32F072 e 128 KiB. Remova o cartão SD. Se houver dúvida sobre o chip ou a capacidade, pare.'
-  $('image').textContent='NanoVNA-H · Lite 0.16 Smith PT-BR · experimental · 90.360 bytes. Aplicação de 0x08000000 até antes de 0x08018000. Os últimos 32 KiB ficam reservados.'
+  $('image').textContent='NanoVNA-H · Lite 0.16 Smith PT-BR rev. 2 · experimental · 90.500 bytes. Aplicação de 0x08000000 até antes de 0x08018000. Os últimos 32 KiB ficam reservados.'
   $('capacity').textContent='128 KiB'
   $('recovery').innerHTML=$('recovery').innerHTML.replaceAll('H4','H').replaceAll('256 KiB','128 KiB').replaceAll('262144','131072').replaceAll('h4-','h-').replace('DT-1.17/README.md','lite-0.16/INSTALL-Lite.md').replace('DT-1.17','Lite')
   $('install').textContent='Instalar no H'

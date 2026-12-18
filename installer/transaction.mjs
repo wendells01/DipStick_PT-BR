@@ -1,9 +1,19 @@
-import {MODEL,SHA,SIZE,PAGE,LENGTH,checkFirmware,checkBackup,verify,hash,requireOK,doubleRead} from './safety.mjs'
+import {MODEL,SHA,SIZE,PAGE,LENGTH,checkFirmware,checkBackup,verify,hash,requireOK,doubleRead} from './safety.mjs?v=6'
 
 const end=Math.ceil(LENGTH/PAGE)*PAGE
 export async function transaction({read,serial,revision,backup,digest,firmware,restore,valid,progress}){
   requireOK(read.writable && serial?.trim(),'Sem número de série ou suporte à gravação.')
-  const key='dipstick-v1-'+await hash(new TextEncoder().encode([MODEL,revision,serial,SHA].join('/')))
+  const record=async sha=>'dipstick-v1-'+await hash(new TextEncoder().encode([MODEL,revision,serial,sha].join('/')))
+  let key=await record(SHA),previous=null
+  if(restore && MODEL==='H' && localStorage.getItem(key)!==await hash(backup)){
+    // Support rollback of rev. 1 without authorizing its BIN for installation.
+    const legacy=await import('./legacy-lite.mjs')
+    const oldKey=await record(legacy.sha)
+    if(localStorage.getItem(oldKey)===await hash(backup)){
+      key=oldKey
+      previous=legacy.pages
+    }
+  }
   await checkFirmware(firmware)
   const originalHash=restore?localStorage.getItem(key):digest
   requireOK(originalHash,'Sem registro da instalação neste navegador para este aparelho.')
@@ -25,8 +35,9 @@ export async function transaction({read,serial,revision,backup,digest,firmware,r
     let partial=0
     for(let i=0;i<end;i+=PAGE){
       const page=current.subarray(i,i+PAGE)
-      if(!page.every((v,j)=>v===backup[i+j]) &&
-         !page.every((v,j)=>v===(firmware[i+j]??255))){partial++;first=i}
+      if(page.every((v,j)=>v===backup[i+j]))continue
+      const installed=previous?await hash(page)===previous[i/PAGE]:page.every((v,j)=>v===(firmware[i+j]??255))
+      if(!installed){partial++;first=i}
     }
     requireOK(partial<=1,'A aplicação mudou fora deste instalador. Verifique o backup manualmente.')
   }else{

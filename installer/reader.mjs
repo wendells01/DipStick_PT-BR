@@ -1,4 +1,4 @@
-import {BASE,SIZE,PAGE,LENGTH,checkRange,checkMap,requireOK} from './safety.mjs'
+import {BASE,SIZE,PAGE,LENGTH,checkRange,checkMap,requireOK} from './safety.mjs?v=6'
 export async function openReader(usb,progress,log=()=>{}){
   const {dfu,dfuse}=window
   requireOK(usb.vendorId===0x0483&&usb.productId===0xdf11,'Identificador USB incompatível.')
