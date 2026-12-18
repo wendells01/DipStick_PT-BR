@@ -100,6 +100,12 @@ async function test(engine,model){
   await p.selectOption('#model','other');assert(await p.isDisabled('#connect'))
   await p.selectOption('#model',model);await p.selectOption('#rev',lite?'F072':'4.3_MS')
   await p.check('#confirm')
+  await p.evaluate(()=>{window.request=navigator.usb.requestDevice;navigator.usb.requestDevice=async()=>{throw new DOMException('Cancelled','NotFoundError')}})
+  await p.click('#connect');await wait('Nenhum dispositivo selecionado')
+  assert(await p.locator('#zadig').evaluate(el=>el.open))
+  assert(await p.isDisabled('#read'))
+  await p.click('#zadig summary')
+  await p.evaluate(()=>navigator.usb.requestDevice=window.request)
   {
     for(const [transferHigh,initialState,statusCode] of [[4,2],[8,10,9],[8,9],[8,4],[8,10,11]]){
       await p.evaluate(([transferHigh,initialState,statusCode])=>Object.assign(window,{transferHigh,initialState,statusCode}),[transferHigh,initialState,statusCode])
@@ -142,7 +148,7 @@ async function test(engine,model){
   await p.click('#check');await wait('BIN e limite');await p.click('#trial');await wait('Ensaio em RAM')
   const original=fs.readFileSync(file)
   const hash=require('node:crypto').createHash('sha256').update(original).digest('hex')
-  await p.locator('summary').first().click()
+  await p.locator('details').filter({has:p.locator('#operation')}).locator('summary').click()
   await p.fill('#digest',hash)
   await p.setInputFiles('#before',file)
   const fw=fs.readFileSync(lite?'dist/lite/H.bin':'dist/pt/H4.bin')

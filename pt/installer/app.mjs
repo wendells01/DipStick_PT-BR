@@ -111,7 +111,16 @@ navigator.usb?.addEventListener('disconnect',e=>{if(usb===e.device)disconnect()}
 $('disconnect').onclick=disconnect
 $('connect').onclick=()=>run(async valid=>{
   report('Conexão '+MODEL+' · '+$('rev').value+' · selecione STM32 BOOTLOADER em DFU.')
-  const selected=await navigator.usb.requestDevice({filters:[{vendorId:0x0483,productId:0xdf11}]})
+  let selected
+  try{
+    selected=await navigator.usb.requestDevice({filters:[{vendorId:0x0483,productId:0xdf11}]})
+  }catch(error){
+    if(error.name!=='NotFoundError')throw error
+    valid()
+    $('zadig').open=true
+    $('zadig').scrollIntoView({block:'start'})
+    throw Error('Nenhum dispositivo selecionado. Se a lista estava vazia, confira o modo DFU, o cabo e o driver.')
+  }
   valid();usb=selected;update()
   report('STM32 selecionado. Conferindo a interface e o mapa…')
   const reader=await timeout(openReader(usb,(pass,n)=>{
