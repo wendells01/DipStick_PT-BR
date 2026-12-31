@@ -12,7 +12,7 @@
 .embed button:active{color:#111;background:#ffda24}
 </style>
 <link rel="stylesheet" href="../versions.css"><header><strong><b>DipStick</b> / NanoVNA-H4</strong><select style="width:auto" id="lang"><option value="pt">Português</option><option value="en">English</option></select></header>
-<div id="tools" class="version-box preview"><strong>Experimental · <em data-h4>DT-2.01</em><em data-h>Lite 0.18 Smith</em></strong><span>Esta versão ainda não foi testada em NanoVNA real. Somente simulação, sem gravação USB.</span><a href="../">← Voltar à versão em produção</a><a id="benchLink" href="lab/">Laboratório de antenas</a><a data-h4 href="?model=H">Testar NanoVNA-H</a><a data-h href="?model=H4">Testar NanoVNA-H4</a></div>
+<div id="tools" class="version-box preview"><strong>Experimental · <em data-h4>DT-2.01</em><em data-h>Lite 0.18 Smith</em></strong><span>Esta versão ainda não foi testada em NanoVNA real. A gravação USB pode exigir recuperação em DFU.</span><a href="../">← Voltar à versão em produção</a><a data-h4 href="installer/?model=H4#usb">Gravar DT-2.01 via USB →</a><a data-h href="installer/?model=H#usb">Gravar Lite 0.18 via USB →</a><a id="benchLink" href="lab/">Laboratório de antenas</a><a data-h4 href="?model=H">Testar NanoVNA-H</a><a data-h href="?model=H4">Testar NanoVNA-H4</a></div>
 <main><section id="device"><canvas width="320" height="480" id="lcd"></canvas>
 <nav><button data-k="3">▲</button><button data-k="2">Jog</button><button data-k="4">▼</button><button id="back">Voltar</button></nav>
 <nav><button id="reset">Reiniciar</button><button id="full">Ampliar</button><button id="png">PNG</button></nav>
@@ -26,6 +26,7 @@
 <details><summary>Inspeção e cobertura</summary><pre id="info"></pre><button id="replay">Repetir na tela atual</button><p><a href="galeria/">Galeria EN / PT</a></p><pre id="log"></pre></details></aside></main>
 <script>
 const params=new URLSearchParams(location.search),lite=params.get('model')==='H',embed=params.has('embed')
+if(embed)document.documentElement.classList.add('embed')
 
 const W=lite?240:320,H=lite?320:480
 const $=id=>document.getElementById(id), lcd=$('lcd'), ctx=lcd.getContext('2d'), img=ctx.createImageData(W,H), part=$('part')

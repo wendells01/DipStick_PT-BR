@@ -1,0 +1,85 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Instalador • DipStick Brasil</title><link rel="stylesheet" href="style.css?v=10">
+<header><div class="bar">
+<div class="brand"><svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true"><path d="M1 18h9l4-10 7 23 7-27 5 14h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>DipStick <i>BR</i></div>
+<a href="#usb">Instalador</a><a href="https://github.com/wendells01/DipStick_PT-BR">GitHub ↗</a></div></header>
+<main><div class="hero"><div class="intro"><div class="tag">ANALISADOR DE ANTENAS &nbsp; / &nbsp; PT-BR</div>
+<h1>Teste experimental<br><em>via USB.</em></h1>
+<div class="notice"><strong>Ainda não testado em NanoVNA real.</strong> Uma falha pode impedir a inicialização. Use apenas se souber recuperar o aparelho em DFU. <a href="../../installer/">Voltar à versão em produção</a></div><div class="credits">Tradução e adaptação brasileira por <span><strong>Wendell</strong> · <a href="https://github.com/wendells01">@wendells01</a></span><br>
+Firmware original de <a href="https://github.com/HamRadioDude/NanoVNA-DipStick">HamRadioDude e colaboradores</a></div>
+<p>Escolha seu modelo e experimente o firmware direto no navegador. Toque na tela do simulador para navegar.</p>
+<div class="models">
+<a class="pick" id="pickH4" href="?model=H4"><strong>NanoVNA-H4</strong>4″ &nbsp;·&nbsp; DT-2.01</a>
+<a class="pick" id="pickH" href="?model=H"><strong>NanoVNA-H</strong>2,8″ &nbsp;·&nbsp; Lite Smith</a>
+</div>
+<div class="action"><a href="#usb">Instalar firmware PT-BR <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div>
+<a id="lab" href="../lab/" target="_blank" rel="noopener"><svg viewBox="0 0 64 40" width="64" height="40" aria-hidden="true"><path d="M1 5H62M32 5V39M4 18Q15 18 24 32T44 25T63 14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="5" r="4" fill="currentColor"/></svg><span><strong>Laboratório de antenas ↗</strong><br>Ajuste, calibre e desafie-se sem USB</span></a></div>
+<div class="stage">
+<svg viewBox="0 0 620 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 42 140 235 T310 125 T460 96 T620 175"/><path d="M0 230 C90 230 110 48 220 52 S410 280 495 210 S536 54 620 38"/></svg>
+<div class="case"><b></b><b></b><div class="plate"><span>CH1</span><span id="unit"></span><span>CH0</span></div>
+<div class="display">
+<iframe title="Simulador interativo DipStick" id="preview"></iframe>
+</div></div>
+<div class="caption"><span>Simulação interativa</span><a id="expand">Bancada completa ↗</a></div>
+</div></div>
+<div id="usb"><div class="tag">USB &nbsp; / &nbsp; WEBDFU</div><h2>Instalação e backup</h2>
+<div class="notice"><strong>Instalação experimental · sem teste em hardware</strong><br>Um modelo errado ou uma interrupção pode impedir a inicialização e exigir recuperação por DFU. Use alimentação estável. Se tiver dúvida sobre a placa, pare.</div>
+<p id="compat"></p>
+<section id="identify"><h2>1 · Identifique o aparelho</h2>
+<label>Modelo<select id="model"><option value="">Selecione</option><option value="H4">NanoVNA-H4 · 4 polegadas</option><option value="H">NanoVNA-H · 2,8 polegadas</option><option value="other">Outro modelo / não sei</option></select></label>
+<label>Revisão da etiqueta<select id="rev"><option value="">Não identificada</option><option>4.2</option><option>4.3_MS</option><option>4.4_ZK</option><option value="other">Outra / SI sem confirmação</option></select></label>
+<label><input id="confirm" type="checkbox"> Conferi o modelo e a revisão no aparelho.</label>
+<p id="board">Compare a revisão com a etiqueta do H4. Se não tiver certeza, pare antes de conectar.</p>
+<h3>Como entrar em modo DFU</h3>
+<ol>
+<li>Desligue o NanoVNA. Pressione o jog <strong>para dentro</strong>, como um clique, e mantenha-o pressionado ao ligar. Solte após um segundo. A tela costuma ficar escura.</li>
+<li>Conecte um <strong>cabo USB de dados</strong> diretamente ao computador. Feche outros programas que estejam usando o NanoVNA.</li>
+<li>No Chrome ou Edge, clique em <strong>Conectar via USB</strong>, selecione <strong>STM32 BOOTLOADER</strong> e confirme. O ID <code>0483:DF11</code> é compartilhado por vários STM32. Confira o modelo na etiqueta.</li>
+</ol>
+<details id="zadig"><summary>O NanoVNA não aparece? Veja como usar o Zadig no Windows</summary>
+<p>Se o navegador já conecta ao aparelho, mantenha o driver atual. A configuração do driver pode variar de um PC para outro.</p>
+<ol>
+<li>Com o NanoVNA em DFU, pressione <kbd>Win + X</kbd> e abra o <strong>Gerenciador de Dispositivos</strong>. Desconecte e reconecte o cabo para identificar a entrada do aparelho.</li>
+<li>Se nada mudar, teste outro cabo de dados e outra porta. Confirme o modo DFU antes de trocar qualquer driver.</li>
+<li>Se <strong>STM32 BOOTLOADER</strong> aparecer com um triângulo amarelo, confira o erro em Propriedades. Se o driver estiver ausente ou incompatível, baixe o <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">Zadig oficial ↗</a> e execute como administrador.</li>
+<li>No Zadig, marque <strong>Options → List All Devices</strong>. Selecione apenas <strong>STM32 BOOTLOADER</strong> e confira o USB ID <code>0483 DF11</code>. Se o nome ou o ID não corresponder, pare. Nunca troque o driver da porta serial (COM) ou de outro dispositivo.</li>
+<li>Selecione <strong>WinUSB</strong> à direita e clique em <strong>Install Driver</strong> ou <strong>Replace Driver</strong>. Se o WinUSB já estiver ativo e sem erro, pule esta etapa.</li>
+<li>Reconecte em DFU. Confira se o aviso amarelo desapareceu e tente conectar novamente. Se ainda falhar, use <strong>Salvar registro</strong> em Diagnóstico. Não prossiga sem backup verificado.</li>
+</ol></details>
+<button id="connect" disabled>Conectar via USB</button> <button id="disconnect" disabled>Desconectar</button>
+</section>
+<section><h2>2 · Guarde uma cópia local</h2>
+<p>Vamos ler os <span id="capacity">256 KiB</span> duas vezes e comparar os bytes e o SHA-256. Escolha “Salvar e verificar” para conferir a cópia no disco ou baixe o BIN e reabra o arquivo manualmente. O conteúdo permanece no navegador e no seu disco.</p>
+<div class="meter"><progress id="progress" max="100" value="0"></progress><div role="status" id="status">Aguardando identificação</div></div>
+<button id="read" disabled>Ler duas vezes</button> <button id="saveAs" hidden disabled>Salvar e verificar</button> <button id="save" disabled>Baixar BIN</button>
+<label>Reabrir o BIN baixado manualmente<input type="file" id="disk" accept=".bin" disabled></label>
+<output id="backup"></output></section>
+<section><h2>3 · Confira o firmware</h2>
+<p id="image">H4 · DT-2.01 PT-BR · DfuSe A + B. Calibração de fábrica e dados DipStick preservados no ensaio. Exige flash de 256 KiB e páginas de 2 KiB.</p>
+<output id="firmware"></output>
+<label>Comparar outro arquivo com esta versão<input type="file" id="candidate" accept=".bin"></label>
+<button id="check">Conferir versão do site</button>
+<p>O ensaio usa uma cópia do backup na RAM do computador. Confere a imagem, o restante da última página e todos os bytes preservados. Depois restaura a cópia e confere o hash original.</p>
+<button id="trial" disabled>Ensaiar instalação e restauração</button>
+</section>
+<section><h2>4 · Instalação experimental</h2>
+<p id="gate">Gravação experimental do H4. Guarde o backup e o registro deste navegador para recuperação.</p>
+<p>Para instalar, salve e reabra o backup, confira o firmware e conclua o ensaio. Mantenha esta aba aberta e o cabo conectado até a verificação final. O aparelho ficará em DFU.</p>
+<p>Para voltar à versão anterior, use o mesmo aparelho, navegador e perfil da instalação. Conecte e selecione abaixo o backup original. A restauração lê a flash duas vezes e repõe apenas as páginas da aplicação tocadas pelo instalador. Configurações e calibrações alteradas depois do primeiro uso não serão revertidas.</p>
+<label>Backup original para restauração<input type="file" id="rollback" accept=".bin" disabled></label>
+<label><input id="risk" type="checkbox" disabled> Entendo o risco de falha e confirmei a placa, o backup e a alimentação.</label>
+<output id="step"></output><progress id="job" max="100" value="0"></progress>
+<p><button id="install" disabled>Instalar no H4</button> <button id="restore" disabled>Restaurar no H4</button></p></section>
+<details><summary>Verificar arquivos após uma intervenção</summary><p>Compare duas leituras integrais do mesmo aparelho, antes e depois, sem enviar dados ao site. Use o hash original guardado com o backup. A análise de instalação exige a leitura antes de o firmware importar calibrações no primeiro boot.</p><select id="operation" aria-label="Operação"><option value="install">Verificar instalação</option><option value="restore">Verificar restauração integral</option></select><label>Backup original<input id="before" type="file"></label><label>SHA-256 original<input id="digest" size="20" maxlength="64"></label><label>Leitura posterior<input id="after" type="file"></label><button id="compare">Comparar arquivos</button></details>
+
+<details id="recovery"><summary>Recuperação com dfu-util</summary><p>Feche a conexão do navegador antes de usar dfu-util. Para o H4 de 256 KiB confirmado, liste o dispositivo e faça leituras independentes com nomes diferentes.</p>
+<pre>dfu-util -l
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U h4-a.bin
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U h4-b.bin
+sha256sum h4-a.bin h4-b.bin</pre>
+<p>Se houver qualquer divergência, pare. Não apague o chip nem mude os option bytes. Uma restauração integral externa substitui também as calibrações. Use exclusivamente a cópia verificada daquele aparelho após liberação técnica. <a href="https://github.com/HamRadioDude/NanoVNA-DipStick/blob/DT-2.01/README.md">Procedimento oficial DT-2.01</a>.</p></details>
+<section><h2>Diagnóstico</h2><pre id="log"></pre><button id="export">Salvar registro</button></section>
+<footer><a href="https://github.com/wendells01/DipStick_PT-BR">Código-fonte e ajuda</a> · USB com <a href="https://github.com/devanlai/webdfu">WebDFU</a> · <a href="vendor/LICENSE">Licença ISC</a> · Referência funcional <a href="https://nanovna.n0luv.com/">N0LUV</a></footer></div></main>
+<script src="vendor/dfu.js"></script><script src="vendor/dfuse.js"></script><script type="module" src="app.mjs?v=201"></script><script type="module" src="lab.mjs?v=201"></script></html>
