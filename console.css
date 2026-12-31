@@ -1,0 +1,64 @@
+@font-face{font-family:Barlow;src:url(installer/display.ttf);font-display:swap}
+.embed #options{display:none}
+.console{color-scheme:dark;min-height:100%;background:radial-gradient(ellipse at 45% -20%,#202b33,transparent 60%),#090d10}
+.console body{max-width:980px;background:none;padding:0 28px 40px;color:#edf1f3;font:15px/1.5 system-ui,sans-serif;--yellow:#ffda32;--mint:#74e7ce;--line:#2d373f}
+.console [hidden]{display:none!important}
+.console a,.console button,.console select,.console input{color:inherit;font:inherit;text-decoration:none;border:1px solid var(--line);border-radius:9px;background:#141b20;transition:background .16s,border-color .16s;min-width:0}
+.console select{padding:10px 30px 10px 12px;appearance:none;background:#12191e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23abb8c1' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+.console header{height:76px;gap:10px;margin:0}
+.console header select{width:auto;height:36px;font-size:13px;font-weight:600;padding-block:0}
+.brand{margin-right:auto;display:flex;align-items:center;gap:7px;font:26px Barlow,sans-serif;letter-spacing:-.4px}
+.brand svg{width:36px;height:36px;stroke-width:2.3;color:var(--yellow)}
+.brand span{font:16px Barlow,sans-serif;border-radius:5px;padding:2px 4px;color:#14191c;background:var(--yellow)}
+#tools{display:flex;align-items:center;gap:20px;margin:0 0 20px}
+.versions,.strip,.strip>div,.console .usb,.links,.links a,.console button{display:flex;align-items:center;justify-content:center}
+.versions{flex:1;padding:4px;background:#080c0f;border:1px solid #283239;border-radius:13px;gap:3px}
+.console .versions a{flex:1;background:none;border-color:transparent;text-align:center;font-weight:600;color:#99a9b3;font-size:13px;white-space:nowrap;padding:9px 6px}
+.versions span{margin-left:4px;font:12px ui-monospace,monospace}
+.console .versions [aria-current]{background:linear-gradient(#2b363e,#222c33);border-color:#3c4851;color:white;box-shadow:0 2px 5px #0006}
+.versions #beta span{color:var(--yellow)}
+.versions #prod span{color:var(--mint)}
+.strip{flex:1;gap:16px}
+.strip>div{gap:9px;font-size:12px;line-height:1.4;color:#decda4}
+.strip svg,.links svg{flex-shrink:0}
+.strip>div svg{color:#f0bc5d}
+.console .usb{background:var(--yellow);border-color:#ffe269;color:#161812;font-weight:750;gap:6px;white-space:nowrap;padding:11px 14px;font-size:14px;box-shadow:inset 0 -2px #d39426}
+.console main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.console #device{position:relative;padding:20px 22px 6px;background:linear-gradient(115deg,#323b42,#1c2329 20%,#10161a 70%,#1b2226);border:1px solid #485158;border-radius:22px;box-shadow:inset 0 1px 1px #ffffff24,inset 0 -4px 1px #06090b,0 15px 28px #0005}
+.console #lcd{box-shadow:0 0 0 5px #06090b,0 0 0 6px #3e464c,0 4px 12px #0009;background:#000;border-radius:3px}
+.console .jog{margin:19px auto 0;gap:7px;max-width:380px}
+.console button{height:44px;gap:5px;font-size:14px;font-weight:600;padding:0}
+.console .jog button{background:linear-gradient(#3a454e,#242d34);border:1px solid #4b565e;box-shadow:0 3px 0 #080c0e,0 5px 6px #0005,inset 0 1px #ffffff16}
+.console .jog [data-k="2"]{color:var(--yellow);font:bold 15px system-ui;letter-spacing:.5px}
+.console .jog button:active{transform:translateY(2px);background:#182329;box-shadow:0 1px #000}
+.console .utility{margin:10px auto 2px;max-width:380px;border-top:1px solid #ffffff12;padding-top:1px}
+.console .utility button{color:#bdcbd4;background:none;border:none;font-size:13px}
+.console #adjust{flex:0 0 38px}
+.console #options{padding:0 8px 14px}
+.console #scale{width:65%;accent-color:var(--mint)}
+.console aside{background:#131a20;border:1px solid #2b353d;padding:20px;border-radius:18px}
+.console aside>b{color:#f6f8f9;font:26px Barlow,sans-serif}
+.console aside p{margin:3px 0 16px;line-height:1.45}
+.console small,.console summary{color:#a7b6c0;font-size:13px}
+.console .links{gap:8px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.console .links a{flex:auto;font-size:13px;font-weight:650;gap:7px;color:var(--mint);background:#182829;border-color:#2f4948;min-height:44px;padding:6px}
+.console .links a+a{color:#d2dbdf;background:#202930;border-color:#354047}
+.console aside select,.console input{background-color:#0d1216;height:44px;font-size:16px}
+.console #fields{margin:14px 0}
+.console label{color:#c6d1d8;font-size:14px;margin:0;min-height:52px}
+.console label+label{border-top:1px solid #ffffff0d}
+.console input{height:36px;text-align:right;font-variant-numeric:tabular-nums;color:#fff;width:104px}
+.console #fault{margin-bottom:10px}
+.console summary{border-top:1px solid var(--line);padding-top:14px}
+.console :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.console #device:is(.expanded,:fullscreen){position:fixed;inset:0;z-index:10;margin:auto;overflow:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;border:none;border-radius:0;background:#0a0e11;padding:10px}
+.console #device:is(.expanded,:fullscreen) #lcd{max-width:min(100%,calc((100dvh - 160px)*.6667));height:auto}
+.console #device:is(.expanded,:fullscreen) nav{width:100%}
+@media(hover:hover){.console a:hover,.console button:hover{filter:brightness(1.18);border-color:#91b7bc}.console .utility button:hover{color:white;background:#293238}}
+@media(max-width:890px){#tools{display:block}.strip{margin-top:11px;justify-content:space-between}.versions{width:100%}.console body{padding:0 14px 28px}.console main{gap:14px}.console #device{padding:16px 14px 4px}}
+@media(max-width:680px){.console body{max-width:480px}.console header{height:62px;gap:6px}.brand{font-size:22px;gap:5px}.brand span{font-size:13px}.brand svg{width:29px}.console header select{font-size:12px;padding-left:9px;padding-right:25px;background-position:right 6px center;height:34px}.console #tools{margin-bottom:13px}.console .versions a{font-size:13px;padding:9px 2px}.versions span{font-size:11px}.strip{gap:12px}.strip>div{font-size:12px;gap:7px}.strip>div svg{width:16px}.console .usb{font-size:13px;padding:11px 10px}.console aside{padding:15px;margin-top:16px}.console .jog{margin-top:16px}.console .jog button{font-size:13px}.console .utility button{font-size:12px}.console .utility{margin-top:9px}.console #lcd{max-width:min(var(--size,352px),max(240px,36svh))}.console #lcd[style]{max-width:var(--size)}}
+@media(max-width:370px){.console body{padding-inline:8px}.brand svg{display:none}.console .versions a{font-size:12px}.versions span{margin-left:1px}.console .links a{font-size:12px}.strip>div svg{display:none}.console .usb{padding:10px 7px}.console .utility svg{width:15px}}
+.console .usb{flex:none}
+.console .strip>div{min-width:0}
+.console .versions a{min-width:max-content}
+@media(max-width:345px){.console .versions a{font-size:11px}.versions span{font-size:10px}.console .utility button{font-size:11px}.console .strip>div{font-size:11px}.console .jog button{gap:2px}}

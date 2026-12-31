@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Instalador • DipStick Brasil</title><link rel="stylesheet" href="style.css?v=9">
-<link rel="stylesheet" href="../versions.css"><header><div class="bar">
+<link rel="stylesheet" href="../versions.css"><link rel="stylesheet" href="../install-design.css"><header><div class="bar">
 <div class="brand"><svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true"><path d="M1 18h9l4-10 7 23 7-27 5 14h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>DipStick <i>BR</i></div>
 <a href="#usb">Instalador</a><a href="https://github.com/wendells01/DipStick_PT-BR">GitHub ↗</a></div></header>
 <main><div class="hero"><div class="intro"><div class="tag">ANALISADOR DE ANTENAS &nbsp; / &nbsp; PT-BR</div>
@@ -12,9 +12,10 @@ Firmware original de <a href="https://github.com/HamRadioDude/NanoVNA-DipStick">
 <p>Escolha seu modelo e experimente o firmware direto no navegador. Toque na tela do simulador para navegar.</p>
 <div class="models">
 <a class="pick" id="pickH4" href="?model=H4"><strong>NanoVNA-H4</strong>4″ &nbsp;·&nbsp; DT-1.17</a>
-<a class="pick" id="pickH" href="?model=H"><strong>NanoVNA-H</strong>2,8″ &nbsp;·&nbsp; Lite Smith</a>
+<a class="pick" id="pickH" href="?model=H"><strong>NanoVNA-H</strong>2,8″ &nbsp;·&nbsp; Lite 0.16</a>
 </div>
-<div class="version-box"><strong>Em produção · <em data-h4>DT-1.17</em><em data-h>Lite 0.16 Smith</em></strong><span>A nova versão é experimental e ainda não foi testada em NanoVNA real.</span><a data-h4 href="../experimental/?model=H4">Testar DT-2.01 no simulador →</a><a data-h href="../experimental/?model=H">Testar Lite 0.18 Smith no simulador →</a><br><a data-h4 href="../experimental/installer/?model=H4#usb">Gravar DT-2.01 experimental via USB →</a><a data-h href="../experimental/installer/?model=H#usb">Gravar Lite 0.18 experimental via USB →</a></div><div class="action"><a href="#usb">Instalar firmware PT-BR <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div></div>
+<div class="action"><a href="#usb">Gravar versão atual <span>↓</span></a><small>Instalação experimental<br>Backup obrigatório</small></div>
+<div class="version-box"><b data-h4>Experimental · DT-2.01</b><b data-h>Experimental · Lite 0.18 Smith</b><span>Esta versão ainda não foi testada em NanoVNA real.</span><a data-h4 href="../experimental/?model=H4">Abrir simulador</a><a data-h href="../experimental/?model=H">Abrir simulador</a><a data-h4 href="../experimental/installer/?model=H4#usb">Gravar via USB ↗</a><a data-h href="../experimental/installer/?model=H#usb">Gravar via USB ↗</a></div></div>
 <div class="stage">
 <svg viewBox="0 0 620 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 42 140 235 T310 125 T460 96 T620 175"/><path d="M0 230 C90 230 110 48 220 52 S410 280 495 210 S536 54 620 38"/></svg>
 <div class="case"><b></b><b></b><div class="plate"><span>CH1</span><span id="unit"></span><span>CH0</span></div>
@@ -56,7 +57,7 @@ Firmware original de <a href="https://github.com/HamRadioDude/NanoVNA-DipStick">
 <label>Reabrir o BIN baixado manualmente<input type="file" id="disk" accept=".bin" disabled></label>
 <output id="backup"></output></section>
 <section><h2>3 · Confira o firmware</h2>
-<p id="image">H4 · DT-1.17 PT-BR · experimental · 143.144 bytes<br>Aplicação em 0x08000000. O limite de segurança é 0x08023800. A série DT-2.x usa duas regiões e está bloqueada neste instalador.</p>
+<p id="image">H4 · DT-1.17 PT-BR · experimental · 143.144 bytes<br>Aplicação em 0x08000000. O limite de segurança é 0x08023800. A DT-2.01 usa duas regiões e tem instalador experimental separado.</p>
 <output id="firmware"></output>
 <label>Comparar outro arquivo com esta versão<input type="file" id="candidate" accept=".bin"></label>
 <button id="check">Conferir versão do site</button>
