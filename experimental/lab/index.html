@@ -1,0 +1,40 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Laboratório RF • DipStick Brasil</title><link rel="stylesheet" href="lab.css?v=2">
+<header><a id="home">‹ &nbsp; DipStick <b>BR</b></a><a href="?model=H">H 2,8″</a><a href="?model=H4">H4 4″</a></header>
+<main><link rel="stylesheet" href="../../versions.css"><div class="version-box preview"><strong>Experimental</strong><span>Versão experimental ainda não testada em NanoVNA real.</span><a href="../../">← Versão em produção</a></div>
+<div class="eyebrow">● &nbsp; BANCADA VIRTUAL &nbsp; / &nbsp; SEM USB</div>
+<h1>Laboratório de antenas</h1>
+<nav><button data-mode="antenna">Antenas</button><button data-mode="game">Desafio</button><button data-mode="cal">Calibrar</button><button data-mode="guide">Aprenda</button><button data-mode="compare">EN / PT</button></nav>
+<p id="loading" role="status">Inicializando o NanoVNA…</p>
+<div id="bench" hidden>
+<section id="panel">
+<div id="tuning">
+<div id="normal"><label>Geometria <select id="kind"><option>Dipolo de meia onda</option><option>Ground plane ¼ de onda</option><option>Vertical com bobina</option><option>Dipolo em V invertido</option><option>Vertical para faixa do cidadão</option></select></label></div>
+<div id="challenge" hidden><h2>Canal 19 · 27,185 MHz</h2><p>Acerte a frequência com erro de até 10 kHz e ROE abaixo de 1,20.</p><strong id="score" role="status"></strong></div>
+<svg id="aerial" viewBox="0 0 360 150" aria-label="Antena ajustável. Arraste as pontas ou use o controle de comprimento.">
+<path d="M180 146V24M8 76H352M45 16V138M315 16V138" stroke="#30434c" stroke-dasharray="3 6"/>
+<path id="feed" stroke="#78939f" stroke-width="5" fill="none"/>
+<path id="wire" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="ends" fill="#101820" stroke="currentColor" stroke-width="4"><circle r="9"/><circle r="9"/></g></svg>
+<div class="spread"><label for="length" id="dimension"></label><strong id="cm"></strong></div>
+<input type="range" id="length" step=".1">
+<div class="spread"><button id="minus">− 1 mm</button><button id="plus">+ 1 mm</button></div>
+<div class="meters"><span>Meta<b id="goal"></b></span><span>Mínimo de ROE<b id="dip"></b></span><span>ROE na meta<b id="swr"></b></span></div>
+<canvas id="curve" aria-label="Recorte da recomendação e do gráfico no visor"></canvas><p id="hint"></p><small>O laboratório informa o comprimento virtual ao firmware. No aparelho real, toque no conselho e digite a medida.</small><br>
+<button id="cable">Desconectar cabo</button>
+</div>
+<div id="calibration" hidden><h2>Calibração HF</h2><p>Arraste o padrão até CH0 ou toque nele. Depois pressione Medir. Confira a sequência na tela.</p>
+<div id="parts"><button data-part="1"><i></i>OPEN<br>Aberto</button><button data-part="2"><i></i>SHORT<br>Curto</button><button data-part="3"><i></i>LOAD<br>Carga</button><button data-part="10"><i></i>THRU<br>Direto</button></div>
+<p id="calmsg" role="status"></p><button id="measure">Medir</button></div>
+<div id="tutorial" hidden><div class="eyebrow" id="number"></div><h2 id="lesson"></h2><p id="explain"></p><button id="advance">Próximo</button></div>
+<div id="comparison" hidden><h2>Um toque, dois idiomas</h2><p>Use qualquer tela ou o jog. No celular, deslize a divisória. Esta comparação usa as duas versões do H4 DT-2.01.</p><label>Inglês ↔ Português<input type="range" id="split" min="0" max="100" value="50"></label></div>
+<button id="restart">↻ Reiniciar atividade</button>
+</section>
+<div id="devices"><div id="pair">
+<div id="english" hidden><span>EN</span><canvas width="320" height="480"></canvas></div>
+<div id="radio"><span id="ch1">CH1</span><span id="unit"></span><span id="ch0">CH0</span>
+<canvas id="lcd"></canvas><div id="focus" hidden></div></div>
+</div><div id="keys"><button data-k="3">▲</button><button data-k="2">Jog</button><button data-k="4">▼</button><button data-k="2" data-ms="750">Voltar</button></div></div>
+</div>
+<footer>Simulação experimental em C / WebAssembly. Os modelos RLC são ilustrativos. A escala de comprimento foi ampliada para facilitar o ajuste. Nenhuma medição física.</footer>
+</main><script type="module" src="lab.mjs?v=2"></script></html>

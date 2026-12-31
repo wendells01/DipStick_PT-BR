@@ -11,8 +11,8 @@
 .embed button{height:38px;padding:0;background:#242b30;border-color:#424a4f;font:600 14px system-ui}
 .embed button:active{color:#111;background:#ffda24}
 </style>
-<header><strong><b>DipStick</b> / NanoVNA-H4</strong><select style="width:auto" id="lang"><option value="pt">Português</option><option value="en">English</option></select></header>
-<div id="tools" style="margin:18px 0 24px"><a href="installer/">Instalador USB</a> <small>Experimental · backup obrigatório</small></div>
+<link rel="stylesheet" href="versions.css"><header><strong><b>DipStick</b> / NanoVNA-H4</strong><select style="width:auto" id="lang"><option value="pt">Português</option><option value="en">English</option></select></header>
+<div id="tools"><a href="installer/">Instalador USB</a> <small>Backup obrigatório</small><div class="version-box"><strong>Em produção · <em data-h4>DT-1.17</em><em data-h>Lite 0.16 Smith</em></strong><span>A nova versão é experimental e ainda não foi testada em NanoVNA real.</span><a data-h4 href="experimental/?model=H4">Testar DT-2.01 no simulador →</a><a data-h href="experimental/?model=H">Testar Lite 0.18 Smith no simulador →</a></div></div>
 <main><section id="device"><canvas width="320" height="480" id="lcd"></canvas>
 <nav><button data-k="3">▲</button><button data-k="2">Jog</button><button data-k="4">▼</button><button id="back">Voltar</button></nav>
 <nav><button id="reset">Reiniciar</button><button id="full">Ampliar</button><button id="png">PNG</button></nav>
@@ -32,6 +32,7 @@ const $=id=>document.getElementById(id), lcd=$('lcd'), ctx=lcd.getContext('2d'),
 const lang=$('lang'), key=lite?'lite016-v1':'dt117-v1'
 lcd.width=W;lcd.height=H
 if(lite){
+ document.body.dataset.model='H'
  document.title='DipStick • NanoVNA-H'
  document.querySelector('strong').textContent='DipStick / NanoVNA-H'
  document.querySelector('aside small').textContent='Lite 0.16 Smith · Dados simulados, sem conexão com RF.'
